@@ -24,7 +24,7 @@ func TestFrameSizes(t *testing.T) {
 			t.Errorf("secret of %d bytes: kind %d, %d bytes, %v", tt.secret, kind, len(got), err)
 		}
 	}
-	if maxFrameSize != 10_486_784 {
+	if maxFrameSize != 104_858_624 {
 		t.Errorf("maxFrameSize = %d", maxFrameSize)
 	}
 }

@@ -16,8 +16,9 @@ const (
 )
 
 const (
-	// MaxSecretSize is the largest secret that can be encrypted: 10 MiB.
-	MaxSecretSize = 10 << 20
+	// MaxSecretSize is the largest secret that can be encrypted: 100 MiB.
+	// Everything is held in memory, several times over.
+	MaxSecretSize = 100 << 20
 
 	frameHeader  = 1 + 8
 	frameBlock   = 1024

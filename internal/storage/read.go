@@ -46,6 +46,13 @@ func ReadAll(r io.Reader, limit int) ([]byte, error) {
 	return readAll(r, min(limit, 4096), limit)
 }
 
+func formatSize(n int) string {
+	if n >= 1<<20 && n%(1<<20) == 0 {
+		return fmt.Sprintf("%d MiB", n>>20)
+	}
+	return fmt.Sprintf("%d bytes", n)
+}
+
 // readAll works like io.ReadAll with a limit, but wipes the buffers it outgrows
 // because they may hold a secret.
 func readAll(r io.Reader, sizeHint, limit int) ([]byte, error) {
@@ -56,7 +63,7 @@ func readAll(r io.Reader, sizeHint, limit int) ([]byte, error) {
 		buf = buf[:len(buf)+n]
 		if len(buf) > limit {
 			crypto.Wipe(buf)
-			return nil, fmt.Errorf("%w: the limit is %d bytes", ErrTooLarge, limit)
+			return nil, fmt.Errorf("%w: the limit is %s", ErrTooLarge, formatSize(limit))
 		}
 		if errors.Is(err, io.EOF) {
 			return buf, nil

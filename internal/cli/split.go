@@ -79,7 +79,7 @@ func (e *env) split(s *scheme, file string, stdin bool) error {
 // askSource asks what to back up. It returns the content of a file, or nil if
 // the secret is text that still has to be typed.
 func (e *env) askSource() (bundle.Kind, []byte, error) {
-	e.note("What do you want to back up?\n  1. Text, such as a password\n  2. A file")
+	e.note("What do you want to back up?\n  1. Text, such as a password\n  2. A file of up to %d MiB", bundle.MaxSecretSize>>20)
 	for {
 		answer, err := e.ask("Select option", "1")
 		if err != nil {

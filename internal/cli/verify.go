@@ -32,11 +32,16 @@ The secret is never displayed or saved.`,
 				if !e.interactive {
 					return usageError("no files to verify")
 				}
+				e.note("The secret will not be shown or saved. Do this about once a year.\n")
 				payload, shares, err := e.load(s, true)
 				if err != nil {
 					return err
 				}
-				return e.verify(&payload, shares)
+				if err := e.verify(&payload, shares); err != nil {
+					return err
+				}
+				e.note("Return every Share to its place, and delete any copies made for this check.")
+				return nil
 			}
 			payload, shares, err := loadMixed(s, args)
 			if err != nil {

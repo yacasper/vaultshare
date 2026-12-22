@@ -10,14 +10,12 @@ import (
 	"syscall"
 	"testing"
 	"time"
-
-	"github.com/yacasper/vaultshare/internal/bundle"
 )
 
 // An interrupted split must leave nothing behind, whatever it was doing.
 func TestInterruptedSplitLeavesNothing(t *testing.T) {
 	secret := filepath.Join(t.TempDir(), "secret")
-	if err := os.WriteFile(secret, bytes.Repeat([]byte("x"), bundle.MaxSecretSize), 0o600); err != nil {
+	if err := os.WriteFile(secret, bytes.Repeat([]byte("x"), 10<<20), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	for name, tt := range map[string]struct {

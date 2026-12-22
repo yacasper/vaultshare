@@ -224,3 +224,11 @@ func TestCreateFilesFailsIfPathIsAFile(t *testing.T) {
 	checkEntries(t, parent, "file")
 	checkContent(t, file, "x")
 }
+
+func TestFormatSize(t *testing.T) {
+	for n, want := range map[int]string{5: "5 bytes", 4096: "4096 bytes", 100 << 20: "100 MiB", 1<<20 + 1: "1048577 bytes"} {
+		if got := formatSize(n); got != want {
+			t.Errorf("formatSize(%d) = %q, want %q", n, got, want)
+		}
+	}
+}

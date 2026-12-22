@@ -307,7 +307,7 @@ func TestInteractiveSplitFile(t *testing.T) {
 	}
 	out, restored := filepath.Join(dir, "out"), filepath.Join(dir, "restored")
 	// From the menu: no path, a missing file, a folder, an empty file, then the right one.
-	r := chat([]string{"1", "2", "", filepath.Join(dir, "none"), dir, empty, `"` + name + `"`, "", "", out, "", "8"})
+	r := chat([]string{"1", "2", "", filepath.Join(dir, "none"), dir, empty, `"` + name + `"`, "", "", out, "", "7"})
 	r.check(t, ExitOK, "Threshold: 2 of 3", "is empty")
 	if n := strings.Count(r.stderr, "Error:"); n != 3 {
 		t.Errorf("%d errors, want 3:\n%s", n, r.stderr)
@@ -516,7 +516,7 @@ func TestMenuClearsScreen(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			var errOut bytes.Buffer
 			e := &env{
-				in: strings.NewReader("9\n5\nmissing.vsb\n\n8\n"), out: &stickyWriter{w: io.Discard}, errOut: &errOut,
+				in: strings.NewReader("9\n5\nmissing.vsb\n\n7\n"), out: &stickyWriter{w: io.Discard}, errOut: &errOut,
 				interactive: true, altScreen: tt.altScreen, now: time.Now,
 			}
 			e.run(tt.args)
@@ -542,16 +542,18 @@ func TestMenuShowsVersion(t *testing.T) {
 	old := version
 	t.Cleanup(func() { version = old })
 	version = "v1.2.3"
-	chat([]string{"8"}).check(t, ExitOK, "", "VAULTSHARE v1.2.3\n")
+	chat([]string{"7"}).check(t, ExitOK, "", "VAULTSHARE v1.2.3\n")
 }
 
 func TestMenu(t *testing.T) {
 	f := makeBundle(t, 2)
-	r := chat([]string{"9", "x", "5", f.shares[0], "", "3", f.dir, f.payload, f.shares[0], f.shares[1], "", "8"})
-	r.check(t, ExitOK, "Full check passed", "Please enter a number from 1 to 8")
-	r.check(t, ExitOK, "Share index:     1", "7. Generate Random Secret")
+	r := chat([]string{"9", "x", "5", f.shares[0], "", "3", f.dir, f.payload, f.shares[0], f.shares[1], "", "7"})
+	r.check(t, ExitOK, "Full check passed", "Please enter a number from 1 to 7")
+	r.check(t, ExitOK, "", "Return every Share to its place")
+	r.check(t, ExitOK, "Share index:     1", "6. Generate Random Secret  create a strong password\n  7. Exit\n")
 	// The menu survives errors, and the end of input leaves it.
-	chat([]string{"4", f.payload, ""}).check(t, ExitOK, "The drill failed", "Error: not enough shares")
+	chat([]string{"5", "missing.vsb", ""}).check(t, ExitOK, "", "Error: ")
+	chat([]string{"4", f.payload}).check(t, ExitOK, "", "Error: cancelled")
 }
 
 func TestAskPath(t *testing.T) {

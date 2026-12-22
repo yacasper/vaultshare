@@ -19,7 +19,7 @@ import (
 
 // Size limits for files.
 const (
-	MaxPayloadFileSize = 16 << 20
+	MaxPayloadFileSize = 160 << 20
 	MaxShareFileSize   = 4 << 10
 )
 

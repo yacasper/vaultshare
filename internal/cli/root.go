@@ -4,6 +4,7 @@ package cli
 import (
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
@@ -62,21 +63,20 @@ func usageArgs(validate cobra.PositionalArgs) cobra.PositionalArgs {
 const clearScreen = "\x1b[H\x1b[2J"
 
 func (e *env) menu() error {
-	items := []struct{ title, command string }{
-		{"Create Recovery Bundle", "split"},
-		{"Recover Secret", "combine"},
-		{"Verify Recovery Bundle", "verify"},
-		{"Practice Recovery", "drill"},
-		{"Inspect File", "inspect"},
-		{"Refresh Bundle", "refresh"},
-		{"Generate Random Secret", "generate"},
-		{"Exit", ""},
+	items := []struct{ title, about, command string }{
+		{"Create Recovery Bundle", "encrypt a secret and split the key", "split"},
+		{"Recover Secret", "open a bundle with enough Shares", "combine"},
+		{"Check Bundle", "test your files without showing the secret", "verify"},
+		{"Refresh Bundle", "replace all Shares, for example if one is lost", "refresh"},
+		{"Inspect File", "show what a file is", "inspect"},
+		{"Generate Random Secret", "create a strong password", "generate"},
+		{"Exit", "", ""},
 	}
 	e.clear()
 	for {
 		e.note("\nVAULTSHARE %s\nSecure Secret Recovery\n\nWhat would you like to do?\n", currentVersion())
 		for i, item := range items {
-			e.note("  %d. %s", i+1, item.title)
+			e.note("%s", strings.TrimRight(fmt.Sprintf("  %d. %-24s%s", i+1, item.title, item.about), " "))
 		}
 		answer, err := e.ask("\nSelect option", "")
 		if errors.Is(err, errCancelled) {
