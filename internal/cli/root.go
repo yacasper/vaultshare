@@ -77,7 +77,7 @@ func (e *env) menu() error {
 		_, _ = fmt.Fprint(e.errOut, clearScreen)
 	}
 	for {
-		e.note("\nVAULTSHARE\nSecure Secret Recovery\n\nWhat would you like to do?\n")
+		e.note("\nVAULTSHARE %s\nSecure Secret Recovery\n\nWhat would you like to do?\n", currentVersion())
 		for i, item := range items {
 			e.note("  %d. %s", i+1, item.title)
 		}

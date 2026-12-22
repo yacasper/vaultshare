@@ -16,12 +16,16 @@ func newVersionCommand(e *env) *cobra.Command {
 		Short: "Show the application version",
 		Args:  usageArgs(cobra.NoArgs),
 		RunE: func(*cobra.Command, []string) error {
-			info, _ := debug.ReadBuildInfo()
 			e.say("vaultshare %s (%s, %s/%s)",
-				resolveVersion(version, info), runtime.Version(), runtime.GOOS, runtime.GOARCH)
+				currentVersion(), runtime.Version(), runtime.GOOS, runtime.GOARCH)
 			return nil
 		},
 	}
+}
+
+func currentVersion() string {
+	info, _ := debug.ReadBuildInfo()
+	return resolveVersion(version, info)
 }
 
 // resolveVersion prefers the release version, then the module version that

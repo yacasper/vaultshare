@@ -499,6 +499,13 @@ func TestMenuClearsScreenOnce(t *testing.T) {
 	}
 }
 
+func TestMenuShowsVersion(t *testing.T) {
+	old := version
+	t.Cleanup(func() { version = old })
+	version = "v1.2.3"
+	chat([]string{"8"}).check(t, ExitOK, "", "VAULTSHARE v1.2.3\n")
+}
+
 func TestMenu(t *testing.T) {
 	f := makeBundle(t, 2)
 	r := chat([]string{"9", "x", "5", f.shares[0], "3", f.dir, f.payload, f.shares[0], f.shares[1], "8"})
