@@ -135,10 +135,14 @@ mailbox: whoever gets into it could collect them all.
 **Check the files once a year.** Choose `3` (Check Bundle) and give it the Payload and
 enough Shares. It tests that they recover the secret, without showing it.
 
-**If a Share is lost** or somebody should no longer have one, choose `4` (Refresh
+**If a Share is lost** or a holder is replaced on good terms, choose `4` (Refresh
 Bundle). It creates a new Payload and new Shares. Hand them out, then destroy all
 copies of the old Payload and all old Shares, because together they still work. If you
 cannot be sure that all of them are gone, change the secret itself.
+
+**If you no longer trust a holder,** change the secret itself and create a new bundle. A
+refresh does not take away access: with the old Payload and enough old Shares, that
+person can still recover the secret.
 
 **If the secret changes,** create a new bundle and destroy the old one.
 

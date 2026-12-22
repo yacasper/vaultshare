@@ -537,7 +537,9 @@ func TestInspect(t *testing.T) {
 func TestRefresh(t *testing.T) {
 	old := makeBundle(t, 3)
 	dir := filepath.Join(t.TempDir(), "new")
-	script("", append(old.args("refresh", 1, 3), "-o", dir)...).check(t, ExitOK, "every copy of the old", "")
+	r := script("", append(old.args("refresh", 1, 3), "-o", dir)...)
+	r.check(t, ExitOK, "every copy of the old", "")
+	r.check(t, ExitOK, "a refresh does not\ntake away access", "")
 	fresh := files{payload: filepath.Join(dir, "payload.vsb"), shares: []string{
 		filepath.Join(dir, "share-1.vss"), filepath.Join(dir, "share-2.vss"), filepath.Join(dir, "share-3.vss"),
 	}}

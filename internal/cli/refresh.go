@@ -54,7 +54,10 @@ may already have been copied, change the secret itself.`,
 Important: the old Payload with %d old Shares still recovers the secret.
 Once the new files are in place, destroy all old Shares and every copy of the old
 Payload, including those of the holders. If you cannot be sure that all of them
-are gone, change the secret itself.`, payload.Threshold)
+are gone, change the secret itself.
+
+If you no longer trust a holder, change the secret itself: a refresh does not
+take away access.`, payload.Threshold)
 			return nil
 		},
 	}
