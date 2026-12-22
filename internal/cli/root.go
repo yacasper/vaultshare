@@ -72,10 +72,7 @@ func (e *env) menu() error {
 		{"Generate Random Secret", "generate"},
 		{"Exit", ""},
 	}
-	if e.altScreen {
-		// Clear only once: the results of each command must stay readable.
-		_, _ = fmt.Fprint(e.errOut, clearScreen)
-	}
+	e.clear()
 	for {
 		e.note("\nVAULTSHARE %s\nSecure Secret Recovery\n\nWhat would you like to do?\n", currentVersion())
 		for i, item := range items {
@@ -99,5 +96,21 @@ func (e *env) menu() error {
 		e.note("")
 		// Errors are reported by run; the menu simply continues.
 		e.run([]string{command})
+		// The menu would push a long result off the screen.
+		_, _ = fmt.Fprint(e.errOut, "\nPress Enter to return to the main menu. ")
+		_, err = e.readLine()
+		if errors.Is(err, errCancelled) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		e.clear()
+	}
+}
+
+func (e *env) clear() {
+	if e.altScreen {
+		_, _ = fmt.Fprint(e.errOut, clearScreen)
 	}
 }

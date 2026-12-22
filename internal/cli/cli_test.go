@@ -472,28 +472,36 @@ func TestGenerate(t *testing.T) {
 	}
 }
 
-func TestMenuClearsScreenOnce(t *testing.T) {
+func TestMenuClearsScreen(t *testing.T) {
 	for name, tt := range map[string]struct {
 		altScreen bool
 		args      []string
 		want      int
 	}{
-		"menu":           {true, nil, 1},
+		"menu":           {true, nil, 2},
 		"plain terminal": {false, nil, 0},
 		"command":        {true, []string{"version"}, 0},
 	} {
 		t.Run(name, func(t *testing.T) {
 			var errOut bytes.Buffer
 			e := &env{
-				in: strings.NewReader("9\n7\n8\n"), out: &stickyWriter{w: io.Discard}, errOut: &errOut,
+				in: strings.NewReader("9\n5\nmissing.vsb\n\n8\n"), out: &stickyWriter{w: io.Discard}, errOut: &errOut,
 				interactive: true, altScreen: tt.altScreen, now: time.Now,
 			}
 			e.run(tt.args)
 			if got := strings.Count(errOut.String(), clearScreen); got != tt.want {
 				t.Errorf("cleared %d times, want %d: %q", got, tt.want, errOut.String())
 			}
-			if tt.want == 1 && !strings.HasPrefix(errOut.String(), clearScreen+"\nVAULTSHARE") {
-				t.Errorf("the menu does not start on a clear screen: %q", errOut.String())
+			if tt.want == 0 {
+				return
+			}
+			// The screen is cleared at the start and after the result was read,
+			// but not after a wrong choice, which would hide the message.
+			parts := strings.Split(errOut.String(), clearScreen)
+			if parts[0] != "" || !strings.Contains(parts[1], "Please enter a number") ||
+				!strings.HasSuffix(parts[1], "Press Enter to return to the main menu. ") ||
+				!strings.HasPrefix(parts[2], "\nVAULTSHARE") {
+				t.Errorf("cleared at the wrong time: %q", parts)
 			}
 		})
 	}
@@ -508,7 +516,7 @@ func TestMenuShowsVersion(t *testing.T) {
 
 func TestMenu(t *testing.T) {
 	f := makeBundle(t, 2)
-	r := chat([]string{"9", "x", "5", f.shares[0], "3", f.dir, f.payload, f.shares[0], f.shares[1], "8"})
+	r := chat([]string{"9", "x", "5", f.shares[0], "", "3", f.dir, f.payload, f.shares[0], f.shares[1], "", "8"})
 	r.check(t, ExitOK, "Full check passed", "Please enter a number from 1 to 8")
 	r.check(t, ExitOK, "Share index:     1", "7. Generate Random Secret")
 	// The menu survives errors, and the end of input leaves it.

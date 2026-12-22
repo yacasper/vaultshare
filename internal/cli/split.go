@@ -110,8 +110,8 @@ func (e *env) save(dir string, b *recovery.Bundle) error {
 	e.say(`
 What to do now:
   1. Give every Share to a different person or keep it in a different place.
-  2. Keep the Payload apart from the Shares. Everyone who may need to recover
-     the secret must be able to find it.
+  2. Make several copies of the Payload. Never keep it together with enough
+     Shares, and make sure that the holders can find it.
   3. Delete the Shares from this folder. Until then, anyone who can read the
      folder can recover the secret.
   4. Run "vaultshare drill" now and then to practice recovery.`)
