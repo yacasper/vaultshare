@@ -14,8 +14,8 @@ import (
 // PayloadFileName is the name of the Payload in a new bundle.
 const PayloadFileName = "payload.vsb"
 
-// errVerification means that saved files do not hold the bundle.
-var errVerification = errors.New("saved bundle failed verification")
+// ErrVerification means that saved files do not hold the bundle.
+var ErrVerification = errors.New("saved bundle failed verification")
 
 // Saved holds the paths of a saved bundle.
 type Saved struct {
@@ -47,7 +47,7 @@ func Save(dir string, b *Bundle) (*Saved, error) {
 		return nil, err
 	}
 	if err := verifySaved(saved, b.Payload.Ciphertext); err != nil {
-		return nil, errors.Join(fmt.Errorf("%w: %w", errVerification, err), created.Remove())
+		return nil, errors.Join(fmt.Errorf("%w: %w", ErrVerification, err), created.Remove())
 	}
 	return saved, nil
 }
@@ -113,6 +113,27 @@ func LoadPayload(path string) (bundle.Payload, error) {
 		return bundle.Payload{}, fmt.Errorf("%s: %w", path, err)
 	}
 	return payload, nil
+}
+
+// Load reads a file of either type. Exactly one of the results is set.
+func Load(path string) (*bundle.Payload, *NamedShare, error) {
+	data, err := storage.ReadFile(path, bundle.MaxPayloadFileSize)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer crypto.Wipe(data)
+	if bundle.IsPayload(data) {
+		payload, err := bundle.ParsePayload(data)
+		if err != nil {
+			return nil, nil, fmt.Errorf("%s: %w", path, err)
+		}
+		return &payload, nil, nil
+	}
+	share, err := bundle.ParseShare(data)
+	if err != nil {
+		return nil, nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return nil, &NamedShare{Name: path, Share: share}, nil
 }
 
 // LoadShares reads and parses .vss files.

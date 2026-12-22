@@ -160,6 +160,15 @@ func ParseShare(data []byte) (Share, error) {
 	return s, nil
 }
 
+// IsPayload reports whether data claims to be a Payload. It only selects the
+// right parser and validates nothing.
+func IsPayload(data []byte) bool {
+	var header struct {
+		Format string `json:"format"`
+	}
+	return json.Unmarshal(data, &header) == nil && header.Format == payloadFormat
+}
+
 func encodeFile(file any) ([]byte, error) {
 	data, err := json.MarshalIndent(file, "", "  ")
 	if err != nil {

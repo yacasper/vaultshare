@@ -121,7 +121,7 @@ func TestVerifySavedComparesKeysOfAllGroups(t *testing.T) {
 	}
 	b = reseal(t, b, key)
 	_, err = Save(filepath.Join(t.TempDir(), "bundle"), b)
-	if !errors.Is(err, errVerification) || !strings.Contains(err.Error(), "different key") {
+	if !errors.Is(err, ErrVerification) || !strings.Contains(err.Error(), "different key") {
 		t.Errorf("err = %v", err)
 	}
 }

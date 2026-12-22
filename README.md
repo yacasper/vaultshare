@@ -5,8 +5,28 @@ as a password manager's master password. It encrypts the secret and splits the
 encryption key into Shares for people you trust. Recovering the secret takes the
 encrypted file and a set number of Shares, for example any two of three.
 
-> **Under development.** VaultShare cannot protect secrets yet, and it has not
-> been independently reviewed. Do not use it for real data.
+> **Under development.** The commands work, but there is no release yet and the
+> design has not been independently reviewed. Do not rely on it for real secrets.
+
+## Usage
+
+Run `vaultshare` without arguments to open a menu, or use the commands directly:
+
+```bash
+vaultshare split      # encrypt a secret and create the Shares
+vaultshare combine    # recover the secret
+vaultshare drill      # practice recovery without revealing the secret
+vaultshare verify     # check files, also in scripts
+vaultshare inspect    # show the metadata of a file
+vaultshare refresh    # replace a bundle, for example after removing a person
+vaultshare generate   # create a random secret
+```
+
+`vaultshare <command> --help` explains every option, and `vaultshare --help` lists
+the exit codes.
+
+Store the Payload and the Shares separately. Anyone who has the Payload and enough
+Shares can recover the secret. If too few Shares remain, nobody can.
 
 ## Design
 

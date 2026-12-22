@@ -2,33 +2,37 @@
 package cli
 
 import (
-	"fmt"
-	"io"
+	"errors"
 
 	"github.com/spf13/cobra"
 )
 
-// Run executes the command line and returns the process exit code.
-func Run(args []string, stdout, stderr io.Writer) int {
-	root := newRootCommand()
-	root.SetArgs(args)
-	root.SetOut(stdout)
-	root.SetErr(stderr)
-
-	err := root.Execute()
-	if err != nil {
-		// Nothing useful can be done if stderr itself is broken.
-		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
-	}
-	return exitCode(err)
-}
-
-func newRootCommand() *cobra.Command {
+func newRootCommand(e *env) *cobra.Command {
 	root := &cobra.Command{
 		Use:   "vaultshare",
 		Short: "Back up and recover secrets using encryption and Shamir's Secret Sharing",
-		Args:  usageArgs(cobra.NoArgs),
+		Long: `VaultShare encrypts a secret and splits the encryption key into Shares.
+Recovering the secret takes the encrypted Payload and a set number of Shares.
+
+Everything happens on this computer. VaultShare never uses the network.
+Run it without arguments in a terminal to open a menu.
+
+Exit codes:
+  0  success
+  1  general error
+  2  invalid arguments
+  3  invalid file
+  4  not enough Shares
+  5  a Share does not match
+  6  the key cannot be reconstructed
+  7  the Payload failed authentication
+  8  file system error
+  9  cancelled`,
+		Args: usageArgs(cobra.NoArgs),
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			if e.interactive {
+				return e.menu()
+			}
 			return cmd.Help()
 		},
 		SilenceErrors:     true,
@@ -38,7 +42,10 @@ func newRootCommand() *cobra.Command {
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error {
 		return withCode(ExitUsage, err)
 	})
-	root.AddCommand(newVersionCommand())
+	root.AddCommand(
+		newSplitCommand(e), newCombineCommand(e), newVerifyCommand(e), newDrillCommand(e),
+		newInspectCommand(e), newRefreshCommand(e), newGenerateCommand(e), newVersionCommand(e),
+	)
 	return root
 }
 
@@ -46,5 +53,42 @@ func newRootCommand() *cobra.Command {
 func usageArgs(validate cobra.PositionalArgs) cobra.PositionalArgs {
 	return func(cmd *cobra.Command, args []string) error {
 		return withCode(ExitUsage, validate(cmd, args))
+	}
+}
+
+func (e *env) menu() error {
+	items := []struct{ title, command string }{
+		{"Create Recovery Bundle", "split"},
+		{"Recover Secret", "combine"},
+		{"Verify Recovery Bundle", "verify"},
+		{"Practice Recovery", "drill"},
+		{"Inspect File", "inspect"},
+		{"Refresh Bundle", "refresh"},
+		{"Generate Random Secret", "generate"},
+		{"Exit", ""},
+	}
+	for {
+		e.note("\nVAULTSHARE\nSecure Secret Recovery\n\nWhat would you like to do?\n")
+		for i, item := range items {
+			e.note("  %d. %s", i+1, item.title)
+		}
+		answer, err := e.ask("\nSelect option", "")
+		if errors.Is(err, errCancelled) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if len(answer) != 1 || answer[0] < '1' || int(answer[0]-'0') > len(items) {
+			e.note("Please enter a number from 1 to %d.", len(items))
+			continue
+		}
+		command := items[answer[0]-'1'].command
+		if command == "" {
+			return nil
+		}
+		e.note("")
+		// Errors are reported by run; the menu simply continues.
+		e.run([]string{command})
 	}
 }

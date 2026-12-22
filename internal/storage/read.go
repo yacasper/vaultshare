@@ -41,6 +41,11 @@ func ReadFile(path string, limit int) ([]byte, error) {
 	return data, nil
 }
 
+// ReadAll reads at most limit bytes from a stream.
+func ReadAll(r io.Reader, limit int) ([]byte, error) {
+	return readAll(r, min(limit, 4096), limit)
+}
+
 // readAll works like io.ReadAll with a limit, but wipes the buffers it outgrows
 // because they may hold a secret.
 func readAll(r io.Reader, sizeHint, limit int) ([]byte, error) {

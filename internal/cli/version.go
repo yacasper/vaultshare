@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"fmt"
 	"runtime"
 	"runtime/debug"
 
@@ -11,16 +10,16 @@ import (
 // version is set by release builds through -ldflags.
 var version string
 
-func newVersionCommand() *cobra.Command {
+func newVersionCommand(e *env) *cobra.Command {
 	return &cobra.Command{
 		Use:   "version",
 		Short: "Show the application version",
 		Args:  usageArgs(cobra.NoArgs),
-		RunE: func(cmd *cobra.Command, _ []string) error {
+		RunE: func(*cobra.Command, []string) error {
 			info, _ := debug.ReadBuildInfo()
-			_, err := fmt.Fprintf(cmd.OutOrStdout(), "vaultshare %s (%s, %s/%s)\n",
+			e.say("vaultshare %s (%s, %s/%s)",
 				resolveVersion(version, info), runtime.Version(), runtime.GOOS, runtime.GOARCH)
-			return err
+			return nil
 		},
 	}
 }

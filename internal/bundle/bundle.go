@@ -78,7 +78,8 @@ func (m Meta) Validate() error {
 	return nil
 }
 
-func (m Meta) equal(other Meta) bool {
+// Equal reports whether both belong to the same generation of a bundle.
+func (m Meta) Equal(other Meta) bool {
 	return m.BundleID == other.BundleID &&
 		m.Generation == other.Generation &&
 		m.CreatedAt.Equal(other.CreatedAt) &&
@@ -155,7 +156,7 @@ func (p Payload) CheckShare(s Share) error {
 	if err := s.Validate(); err != nil {
 		return err
 	}
-	if !p.equal(s.Meta) {
+	if !p.Equal(s.Meta) {
 		return fmt.Errorf("%w: different bundle, generation or parameters", ErrMismatch)
 	}
 	if int(s.Index) > len(p.ShareDigests) || s.Digest() != p.ShareDigests[s.Index-1] {
