@@ -30,7 +30,7 @@ that text is removed. Secrets are never accepted as arguments, because other
 programs can see those.`,
 		Example: `  vaultshare split
   vaultshare split --shares 5 --threshold 3 --output ./backup
-  vaultshare split --file ./keys.kdbx`,
+  vaultshare split --file ./keys.kdbx --usb`,
 		Args: usageArgs(cobra.NoArgs),
 		RunE: func(*cobra.Command, []string) error {
 			switch {
@@ -75,7 +75,7 @@ func (e *env) split(s *scheme, file string, stdin bool) error {
 		return err
 	}
 	defer b.Wipe()
-	return e.save(s.output, b)
+	return e.save(s, b)
 }
 
 // askSource asks what to back up. It returns a file, or nothing if the
@@ -161,18 +161,42 @@ func cleanFileName(name string) string {
 }
 
 // save stores a new bundle and explains what to do with it.
-func (e *env) save(dir string, b *recovery.Bundle) error {
-	saved, err := recovery.Save(dir, b)
+func (e *env) save(s *scheme, b *recovery.Bundle) error {
+	n, k := b.Payload.TotalShares, b.Payload.Threshold
+	var saved *recovery.Saved
+	var err error
+	if s.usb {
+		saved, err = recovery.SaveForHolders(s.output, b, holderNote(n, k))
+	} else {
+		saved, err = recovery.Save(s.output, b)
+	}
 	if err != nil {
 		return err
 	}
-	n, k := b.Payload.TotalShares, b.Payload.Threshold
-	e.say("Recovery bundle created and verified.\n\nPayload:\n  %s\n\nShares:", saved.Payload)
-	for _, path := range saved.Shares {
-		e.say("  %s", path)
+	e.say("Recovery bundle created and verified.\n\nPayload:\n  %s", saved.Payload)
+	if s.usb {
+		e.say("\nFolders for the holders, each with the Payload, one Share and a short guide:")
+		e.sayList(saved.Folders)
+	} else {
+		e.say("\nShares:")
+		e.sayList(saved.Shares)
 	}
 	e.say("\nThreshold: %d of %d", k, n)
-	e.say(`
+	if s.usb {
+		e.say(`
+What to do now:
+  1. Copy the content of every folder to its own USB drive, and give each drive
+     to a different person. Any %d holders together can recover the secret, even
+     without you.
+  2. Add VaultShare for Windows and macOS to the drives:
+     %s
+  3. Keep the Payload above yourself. Without it, the Shares are useless.
+  4. Delete the folders from this computer. Until then, anyone who can read them
+     can recover the secret.
+  5. Check the files once a year: choose "Check Bundle" in the menu, or run
+     "vaultshare verify".`, k, releasesURL)
+	} else {
+		e.say(`
 What to do now:
   1. Give every holder one Share and a copy of the Payload. A single Share with
      the Payload does not reveal the secret. Any %d holders together can recover
@@ -182,8 +206,15 @@ What to do now:
      folder can recover the secret.
   4. Check the files once a year: choose "Check Bundle" in the menu, or run
      "vaultshare verify".`, k)
+	}
 	if n == k {
 		e.say("\nWarning: all %d Shares are needed. If one is lost, the secret is lost too.", n)
 	}
 	return nil
+}
+
+func (e *env) sayList(paths []string) {
+	for _, path := range paths {
+		e.say("  %s", path)
+	}
 }

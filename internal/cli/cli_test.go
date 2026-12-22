@@ -277,6 +277,7 @@ func TestInteractiveSplit(t *testing.T) {
 		"1", "abc", "5", // Number of shares.
 		"6", "3", // Threshold.
 		taken.dir, `"` + dir + `"`, // Output directory.
+		"no",               // No folders for holders.
 		"", secret, "typo", // Empty, then mismatched secrets.
 		secret, secret,
 	}, "split")
@@ -308,7 +309,7 @@ func TestInteractiveSplitFile(t *testing.T) {
 	}
 	out, restored := filepath.Join(dir, "out"), filepath.Join(dir, "restored")
 	// From the menu: no path, a missing file, a folder, an empty file, then the right one.
-	r := chat([]string{"1", "2", "", filepath.Join(dir, "none"), dir, empty, `"` + name + `"`, "", "", out, "", "7"})
+	r := chat([]string{"1", "2", "", filepath.Join(dir, "none"), dir, empty, `"` + name + `"`, "", "", out, "no", "", "7"})
 	r.check(t, ExitOK, "Threshold: 2 of 3", "is empty")
 	if n := strings.Count(r.stderr, "Error:"); n != 3 {
 		t.Errorf("%d errors, want 3:\n%s", n, r.stderr)
@@ -392,14 +393,57 @@ func repoRoot(t *testing.T) string {
 	return filepath.Join(filepath.Dir(file), "..", "..")
 }
 
+func TestSplitForHolders(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "out")
+	r := script(secret, "split", "--stdin", "--usb", "-n", "4", "-k", "3", "-o", dir)
+	r.check(t, ExitOK, filepath.Join(dir, "usb-4")+"\n", "")
+	r.check(t, ExitOK, "Any 3 holders together", "")
+	if strings.Contains(r.stdout, "share-1.vss") {
+		t.Errorf("the output names single Shares: %s", r.stdout)
+	}
+	note, err := os.ReadFile(filepath.Join(dir, "usb-2", "README.txt"))
+	if err != nil || !bytes.Contains(note, []byte("any 3 of the 4 drives")) {
+		t.Errorf("note = %q, %v", note, err)
+	}
+	// Three holders recover the secret with the content of their drives alone.
+	usb := func(i int, name string) string { return filepath.Join(dir, fmt.Sprintf("usb-%d", i), name) }
+	script("", "combine", "--stdout", "-p", usb(4, "payload.vsb"), "-s", usb(4, "share-4.vss"),
+		"-s", usb(1, "share-1.vss"), "-s", usb(2, "share-2.vss")).check(t, ExitOK, secret, "")
+	script("", "verify", usb(1, "payload.vsb"), usb(1, "share-1.vss")).check(t, ExitOK, "Match check passed", "")
+
+	// Without the flag, scripts get the plain layout.
+	plain := filepath.Join(t.TempDir(), "plain")
+	script(secret, "split", "--stdin", "-o", plain).check(t, ExitOK, filepath.Join(plain, "share-1.vss"), "")
+	if _, err := os.Stat(filepath.Join(plain, "usb-1")); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("err = %v", err)
+	}
+	// A given flag is not asked for again.
+	chat([]string{"", "", "", filepath.Join(t.TempDir(), "x"), secret, secret}, "split", "--usb=false").check(t, ExitOK, "share-3.vss", "")
+}
+
+func TestHolderNote(t *testing.T) {
+	note := string(holderNote(3, 2))
+	for _, want := range []string{"any 2 of the 3 drives", releasesURL, "Recover Secret", "Check Bundle"} {
+		if !strings.Contains(note, want) {
+			t.Errorf("the note lacks %q", want)
+		}
+	}
+	if strings.Count(note, "\n") != strings.Count(note, "\r\n") {
+		t.Error("the note mixes line endings")
+	}
+	if all := string(holderNote(3, 3)); !strings.Contains(all, "all 3 drives") {
+		t.Errorf("note = %s", all)
+	}
+}
+
 func TestInteractiveSplitDefaults(t *testing.T) {
 	t.Chdir(t.TempDir())
-	chat([]string{"", "", "", "", secret, secret}, "split").check(t, ExitOK, "Threshold: 2 of 3", "")
-	if _, err := os.Stat("vaultshare-output/share-3.vss"); err != nil {
+	chat([]string{"", "", "", "", "", secret, secret}, "split").check(t, ExitOK, "Threshold: 2 of 3", "every holder? (yes/no) [yes]: ")
+	if _, err := os.Stat("vaultshare-output/usb-3/share-3.vss"); err != nil {
 		t.Error(err)
 	}
 	// The default threshold must fit a smaller number of Shares.
-	chat([]string{"", "2", "", "two", secret, secret}, "split").check(t, ExitOK, "all 2 Shares are needed", "")
+	chat([]string{"", "2", "", "two", "", secret, secret}, "split").check(t, ExitOK, "all 2 Shares are needed", "")
 }
 
 func TestInteractiveCombine(t *testing.T) {
@@ -552,7 +596,10 @@ func TestRefresh(t *testing.T) {
 	script("", append(old.args("refresh", 1, 2), "-n", "5", "-k", "6")...).check(t, ExitUsage, "", "6 of 5")
 
 	t.Chdir(t.TempDir())
-	chat([]string{"5", "4", ""}, fresh.args("refresh", 1, 2)...).check(t, ExitOK, "Threshold: 4 of 5", "[./vaultshare-generation-3]")
+	chat([]string{"5", "4", "", ""}, fresh.args("refresh", 1, 2)...).check(t, ExitOK, "Threshold: 4 of 5", "[./vaultshare-generation-3]")
+	if _, err := os.Stat("vaultshare-generation-3/usb-5/share-5.vss"); err != nil {
+		t.Error(err)
+	}
 }
 
 func TestGenerate(t *testing.T) {

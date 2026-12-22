@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"path"
 	"path/filepath"
 
 	"github.com/yacasper/vaultshare/internal/bundle"
@@ -21,12 +22,20 @@ var ErrVerification = errors.New("saved bundle failed verification")
 type Saved struct {
 	Payload string
 	Shares  []string
+	Folders []string // One for every holder; empty unless requested.
 }
 
 // Save writes a bundle into dir, reads it back and verifies it. Existing files
 // are never overwritten. On any error, everything that was written is removed;
 // storage.Abort does the same if the program is interrupted.
-func Save(dir string, b *Bundle) (*Saved, error) {
+func Save(dir string, b *Bundle) (*Saved, error) { return save(dir, b, nil) }
+
+// SaveForHolders works like Save, but puts each Share into a folder of its own,
+// together with a copy of the Payload and a note. The folders are named usb-1,
+// usb-2 and so on. No Share is stored outside of them.
+func SaveForHolders(dir string, b *Bundle, note []byte) (*Saved, error) { return save(dir, b, note) }
+
+func save(dir string, b *Bundle, note []byte) (*Saved, error) {
 	data, err := b.Payload.Encode()
 	if err != nil {
 		return nil, err
@@ -43,20 +52,41 @@ func Save(dir string, b *Bundle) (*Saved, error) {
 		if err != nil {
 			return nil, err
 		}
-		name := fmt.Sprintf("share-%d.vss", share.Index)
-		files = append(files, storage.File{Name: name, Data: data})
-		saved.Shares = append(saved.Shares, filepath.Join(dir, name))
+		name, folder := fmt.Sprintf("share-%d.vss", share.Index), ""
+		if note != nil {
+			folder = fmt.Sprintf("usb-%d", share.Index)
+			files = append(files,
+				storage.File{Name: folder + "/" + PayloadFileName, Data: files[0].Data},
+				storage.File{Name: folder + "/README.txt", Data: note})
+			saved.Folders = append(saved.Folders, filepath.Join(dir, folder))
+		}
+		files = append(files, storage.File{Name: path.Join(folder, name), Data: data})
+		saved.Shares = append(saved.Shares, filepath.Join(dir, folder, name))
 	}
 
 	created, err := storage.CreateFiles(dir, files)
 	if err != nil {
 		return nil, err
 	}
-	if err := verifySaved(saved, b.Payload.Ciphertext); err != nil {
+	err = verifySaved(saved, b.Payload.Ciphertext)
+	for _, folder := range saved.Folders {
+		if err == nil {
+			err = verifyCopy(filepath.Join(folder, PayloadFileName), files[0].Data)
+		}
+	}
+	if err != nil {
 		return nil, errors.Join(fmt.Errorf("%w: %w", ErrVerification, err), created.Remove())
 	}
 	created.Keep()
 	return saved, nil
+}
+
+func verifyCopy(path string, want []byte) error {
+	got, err := storage.ReadFile(path, bundle.MaxPayloadFileSize)
+	if err == nil && !bytes.Equal(got, want) {
+		err = fmt.Errorf("%s differs from the original", path)
+	}
+	return err
 }
 
 // verifySaved proves that the files recover the secret and that every Share

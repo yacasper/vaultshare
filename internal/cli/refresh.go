@@ -47,7 +47,7 @@ may already have been copied, change the secret itself.`,
 				return err
 			}
 			defer b.Wipe()
-			if err := e.save(next.output, b); err != nil {
+			if err := e.save(&next, b); err != nil {
 				return err
 			}
 			e.say(`

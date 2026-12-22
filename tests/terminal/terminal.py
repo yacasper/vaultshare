@@ -60,12 +60,12 @@ signal.alarm(100)
 
 code, out, echo = session(
     ["split"],
-    [("option [1]", "\r"), ("shares [3]", "\r"), ("threshold [2]", "\r"), ("output]", "\r"),
+    [("option [1]", "\r"), ("shares [3]", "\r"), ("threshold [2]", "\r"), ("output]", "\r"), ("[yes]: ", "no\r"),
      ("hidden): ", SECRET + "\r"), ("Confirm secret: ", SECRET + "\r")],
 )
 check("typed secret is not echoed", code == 0, SECRET not in out, echo)
 
-code, out, echo = session(["split", "-o", "x", "-n", "3", "-k", "2"], [("option [1]", "\r"), ("hidden): ", "abc\x03")])
+code, out, echo = session(["split", "-o", "x", "-n", "3", "-k", "2"], [("option [1]", "\r"), ("[yes]: ", "\r"), ("hidden): ", "abc\x03")])
 check("Ctrl+C at the password", code == 9, "Cancelled." in out, echo,
       not os.path.exists(os.path.join(WORK_DIR, "x")))
 

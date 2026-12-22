@@ -21,17 +21,22 @@ func TestInterruptedSplitLeavesNothing(t *testing.T) {
 	for name, tt := range map[string]struct {
 		signal os.Signal
 		files  int // Send the signal once this many files exist.
+		usb    bool
 	}{
-		"directory just created": {os.Interrupt, 0},
-		"payload":                {syscall.SIGTERM, 1},
-		"some shares":            {os.Interrupt, 20},
-		"many shares":            {syscall.SIGHUP, 120},
+		"directory just created": {os.Interrupt, 0, false},
+		"payload":                {syscall.SIGTERM, 1, false},
+		"some shares":            {os.Interrupt, 20, false},
+		"many shares":            {syscall.SIGHUP, 120, false},
+		"folders for holders":    {os.Interrupt, 5, true},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			parent := t.TempDir()
 			dir := filepath.Join(parent, "bundle")
 			cmd := exec.CommandContext(t.Context(), os.Args[0], "split", "--file", secret, "-n", "255", "-o", dir)
+			if tt.usb {
+				cmd.Args = append(cmd.Args, "--usb", "-n", "20")
+			}
 			cmd.Env = append(os.Environ(), runMainEnv+"=1")
 			var stderr bytes.Buffer
 			cmd.Stderr = &stderr

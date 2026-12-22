@@ -1,0 +1,47 @@
+package cli
+
+import (
+	"fmt"
+	"strings"
+)
+
+const releasesURL = "https://github.com/yacasper/vaultshare/releases"
+
+// holderNote is saved next to the files of every holder. It must make sense to
+// somebody who has never heard of VaultShare. It names no other holders,
+// because a finder would then know where to look.
+func holderNote(shares, threshold uint8) []byte {
+	need := fmt.Sprintf("any %d of the %d drives", threshold, shares)
+	if shares == threshold {
+		need = fmt.Sprintf("all %d drives", shares)
+	}
+	text := fmt.Sprintf(`VAULTSHARE RECOVERY DRIVE
+
+This drive holds one part of a secret backup. Keep it in a safe place.
+On its own it does not reveal the secret.
+
+  payload.vsb    the encrypted secret, the same on every drive
+  share-*.vss    your part of the key, different on every drive
+
+TO RECOVER THE SECRET
+
+You need %s.
+
+  1. Meet the other holders at a computer that you all trust.
+     Do not send these files by e-mail or chat.
+  2. Start VaultShare. If it is not on this drive, download it from
+     %s
+  3. Choose "Recover Secret".
+  4. Drag payload.vsb into the window and press Enter. Then do the same
+     with the share file from each drive.
+  5. When you are done, delete all copies from the computer.
+
+ONCE A YEAR
+
+Check that this drive still works: start VaultShare, choose "Check Bundle"
+and give it both files. This does not reveal the secret.
+
+Full guide: https://github.com/yacasper/vaultshare/blob/main/GUIDE.md
+`, need, releasesURL)
+	return []byte(strings.ReplaceAll(text, "\n", "\r\n")) // Old versions of Notepad need this.
+}

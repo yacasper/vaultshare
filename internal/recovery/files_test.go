@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -64,6 +65,59 @@ func TestSaveVerifiesAllConfigurations(t *testing.T) {
 	}
 }
 
+func TestSaveForHolders(t *testing.T) {
+	t.Parallel()
+	dir := filepath.Join(t.TempDir(), "bundle")
+	saved, err := SaveForHolders(dir, mustCreate(t, 3, 2), []byte("note"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var files []string
+	if err := fs.WalkDir(os.DirFS(dir), ".", func(path string, d fs.DirEntry, err error) error {
+		if !d.IsDir() {
+			files = append(files, path)
+		}
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	// Exactly these: a Share outside of its folder would be easy to forget.
+	want := []string{
+		"payload.vsb", "usb-1/README.txt", "usb-1/payload.vsb", "usb-1/share-1.vss", "usb-2/README.txt", "usb-2/payload.vsb",
+		"usb-2/share-2.vss", "usb-3/README.txt", "usb-3/payload.vsb", "usb-3/share-3.vss",
+	}
+	if !slices.Equal(files, want) || len(saved.Folders) != 3 {
+		t.Errorf("files = %q\nwant    %q\nfolders = %q", files, want, saved.Folders)
+	}
+	// Two holders need nothing but their own folders.
+	for _, pair := range [][2]int{{1, 2}, {1, 3}, {3, 2}} {
+		got, err := restoreFiles(filepath.Join(dir, fmt.Sprintf("usb-%d", pair[0]), "payload.vsb"),
+			saved.Shares[pair[0]-1], saved.Shares[pair[1]-1])
+		if err != nil || !bytes.Equal(got.Data, secret) {
+			t.Errorf("%v: %v", pair, err)
+		}
+	}
+	if note, err := os.ReadFile(filepath.Join(dir, "usb-2", "README.txt")); err != nil || string(note) != "note" {
+		t.Errorf("note = %q, %v", note, err)
+	}
+}
+
+func TestVerifyCopy(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "x")
+	if err := verifyCopy(path, nil); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("missing file: %v", err)
+	}
+	if err := os.WriteFile(path, []byte("abc"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := verifyCopy(path, []byte("abc")); err != nil {
+		t.Error(err)
+	}
+	if err := verifyCopy(path, []byte("abd")); err == nil {
+		t.Error("a different file was accepted")
+	}
+}
+
 func TestSaveNeverOverwrites(t *testing.T) {
 	t.Parallel()
 	saved := mustSave(t, 3, 2)
@@ -100,6 +154,9 @@ func TestSaveRejectsBrokenBundles(t *testing.T) {
 			parent := t.TempDir()
 			if saved, err := Save(filepath.Join(parent, "bundle"), b); err == nil || saved != nil {
 				t.Errorf("Save() = %v, %v", saved, err)
+			}
+			if saved, err := SaveForHolders(filepath.Join(parent, "bundle"), b, []byte("x")); err == nil || saved != nil {
+				t.Errorf("SaveForHolders() = %v, %v", saved, err)
 			}
 			if entries, err := os.ReadDir(parent); err != nil || len(entries) != 0 {
 				t.Errorf("left behind: %v, %v", entries, err)

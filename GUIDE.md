@@ -101,25 +101,32 @@ There are two good ways to store the Payload.
 
 ### Option 1: every holder gets a copy of the Payload
 
-This is the simplest way and suits most families. Give each holder a USB drive with:
+This is the simplest way and suits most families. VaultShare prepares it for you: answer
+`yes` when it asks about folders for USB drives. It creates `usb-1`, `usb-2` and so on,
+one for each holder, with:
 
 - `payload.vsb`, the same for everyone;
 - one Share, different for everyone;
-- a copy of VaultShare for Windows and macOS, so that nobody has to look for it in
-  ten years;
-- this guide, preferably also printed;
-- a note that says who holds the other Shares and how to reach them.
+- `README.txt`, a short guide to recovery.
 
-Keep one more copy of the Payload yourself, without enough Shares next to it.
+Copy the content of each folder to its own USB drive, and add VaultShare for Windows and
+macOS, so that nobody has to look for it in ten years. A printed copy of this guide is
+useful too. Then delete the folders from your computer.
+
+Make sure that the holders know each other. **Do not put a list of the holders on the
+drives:** whoever finds one would know where to look for the others.
+
+Keep the `payload.vsb` outside of these folders yourself.
 
 When the secret is needed, enough holders meet and already have everything. The
 drawback: they can also do this without you.
 
 ### Option 2: the Payload is kept separately
 
-Give the holders only their Shares, the program, the guide and the note. Put the
-Payload where they can get it only when the time comes, for example in a bank safe
-deposit box, with a notary or with your will. The note must say where it is.
+Answer `no` to the question about USB drives, and give the holders only their Shares, the
+program and this guide. Put the Payload where they can get it only when the time comes,
+for example in a bank safe deposit box, with a notary or with your will. Tell them where
+it is.
 
 Keep **at least two copies in different places**. A lost Share can be replaced by
 another one, but without the Payload no number of Shares helps.

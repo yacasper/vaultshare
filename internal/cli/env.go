@@ -189,9 +189,9 @@ func (e *env) askWith(question, def string, read func(prompt string) (string, er
 	return line, nil
 }
 
-func (e *env) confirm(question string) (bool, error) {
+func (e *env) confirm(question, def string) (bool, error) {
 	for {
-		answer, err := e.ask(question+" (yes/no)", "no")
+		answer, err := e.ask(question+" (yes/no)", def)
 		if err != nil {
 			return false, err
 		}

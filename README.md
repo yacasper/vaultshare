@@ -40,8 +40,11 @@ vaultshare generate   # create a random secret
 `vaultshare <command> --help` explains every option, and `vaultshare --help` lists
 the exit codes.
 
-Store the Payload and the Shares separately. Anyone who has the Payload and enough
-Shares can recover the secret. If too few Shares remain, nobody can.
+`vaultshare split --usb` prepares a folder for the USB drive of every holder, with the
+Payload, one Share and a short guide.
+
+Anyone who has the Payload and enough Shares can recover the secret. If too few Shares
+remain, nobody can.
 
 ## Security
 

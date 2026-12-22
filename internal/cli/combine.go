@@ -81,7 +81,7 @@ func (e *env) pipe(secret *recovery.Secret) error {
 func (e *env) present(secret *recovery.Secret) error {
 	e.note("\nRecovery successful.")
 	if secret.Kind == bundle.KindText {
-		yes, err := e.confirm("Show the secret on this screen?")
+		yes, err := e.confirm("Show the secret on this screen?", "no")
 		if err != nil {
 			return err
 		}
@@ -121,7 +121,7 @@ func (e *env) saveSecret(path string, data []byte, force bool) error {
 		return withCode(ExitFileSystem, fmt.Errorf("%s exists; use --force to replace it", path))
 	}
 	if errors.Is(err, fs.ErrExist) {
-		yes, askErr := e.confirm(path + " exists. Replace it?")
+		yes, askErr := e.confirm(path+" exists. Replace it?", "no")
 		if askErr != nil {
 			return askErr
 		}

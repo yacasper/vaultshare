@@ -112,6 +112,7 @@ func (e *env) askShares(payload bundle.Payload, shares []recovery.NamedShare, pa
 type scheme struct {
 	shares, threshold uint8
 	output            string
+	usb               bool // Prepare a folder for every holder.
 	flags             *pflag.FlagSet
 }
 
@@ -120,6 +121,7 @@ func (s *scheme) register(flags *pflag.FlagSet, shares, threshold uint8, output 
 	flags.Uint8VarP(&s.shares, "shares", "n", shares, "number of Shares, 2 to 255")
 	flags.Uint8VarP(&s.threshold, "threshold", "k", threshold, "Shares needed for recovery")
 	flags.StringVarP(&s.output, "output", "o", output, "directory for the new bundle")
+	flags.BoolVar(&s.usb, "usb", false, "prepare a folder for the USB drive of every holder")
 }
 
 // complete asks for everything that was not given as a flag.
@@ -141,6 +143,18 @@ func (e *env) complete(s *scheme) error {
 		return usageError("a threshold of %d of %d shares is not possible: use 2 to 255 shares and a threshold from 2 to the number of shares",
 			s.threshold, s.shares)
 	}
+	if err := e.askOutput(s); err != nil {
+		return err
+	}
+	if e.interactive && !s.flags.Changed("usb") {
+		var err error
+		s.usb, err = e.confirm("Prepare a folder for the USB drive of every holder?", "yes")
+		return err
+	}
+	return nil
+}
+
+func (e *env) askOutput(s *scheme) error {
 	for e.interactive && !s.flags.Changed("output") {
 		dir, err := e.askPath("Output directory", s.output)
 		if err != nil {

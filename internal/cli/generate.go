@@ -52,7 +52,7 @@ character from every chosen set and is not saved anywhere.`,
 			}
 			defer crypto.Wipe(secret)
 			if !stdout {
-				yes, err := e.confirm("A secret is ready. Show it on this screen?")
+				yes, err := e.confirm("A secret is ready. Show it on this screen?", "no")
 				if err != nil || !yes {
 					return err
 				}

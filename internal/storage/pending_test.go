@@ -25,7 +25,7 @@ func TestAbortRemovesProvisionalFiles(t *testing.T) {
 	existing := filepath.Join(parent, "existing")
 	mustWrite(t, existing, "x")
 	dir := filepath.Join(parent, "bundle")
-	if _, err := CreateFiles(dir, []File{{"a", []byte("a")}, {"b", []byte("b")}}); err != nil {
+	if _, err := CreateFiles(dir, []File{{"a", []byte("a")}, {"b", []byte("b")}, {"usb-1/c", []byte("c")}}); err != nil {
 		t.Fatal(err)
 	}
 	abort()

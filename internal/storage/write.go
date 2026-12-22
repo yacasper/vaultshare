@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 const (
@@ -98,7 +99,7 @@ func writeAndClose(file *os.File, data []byte) error {
 
 // File is a file to be created by CreateFiles.
 type File struct {
-	Name string
+	Name string // May contain one new folder, as in "folder/file".
 	Data []byte
 }
 
@@ -113,7 +114,8 @@ type Created struct {
 // with Keep or Remove.
 func CreateFiles(dir string, files []File) (*Created, error) {
 	for _, file := range files {
-		if file.Name != filepath.Base(file.Name) || !filepath.IsLocal(file.Name) || file.Name == "." {
+		folder, name, nested := strings.Cut(file.Name, "/")
+		if !validName(folder) || nested && !validName(name) {
 			return nil, fmt.Errorf("invalid file name %q", file.Name)
 		}
 	}
@@ -121,24 +123,38 @@ func CreateFiles(dir string, files []File) (*Created, error) {
 	if err := os.MkdirAll(filepath.Dir(dir), dirPerm); err != nil {
 		return nil, err
 	}
-	_, err := createPending(func() (entry, error) { return entry{path: dir}, os.Mkdir(dir, dirPerm) })
-	switch {
-	case err == nil:
-		created.paths = append(created.paths, dir)
-		if err := restrictToUser(dir, true); err != nil {
-			return nil, errors.Join(err, created.Remove())
-		}
-	case !errors.Is(err, fs.ErrExist):
-		return nil, err
+	if err := created.addFolder(dir); err != nil && !errors.Is(err, fs.ErrExist) {
+		return nil, errors.Join(err, created.Remove())
 	}
+	folders := map[string]bool{}
 	for _, file := range files {
-		path := filepath.Join(dir, file.Name)
+		if folder, _, nested := strings.Cut(file.Name, "/"); nested && !folders[folder] {
+			folders[folder] = true
+			if err := created.addFolder(filepath.Join(dir, folder)); err != nil {
+				return nil, errors.Join(err, created.Remove())
+			}
+		}
+		path := filepath.Join(dir, filepath.FromSlash(file.Name))
 		if err := createFile(path, file.Data); err != nil {
 			return nil, errors.Join(err, created.Remove())
 		}
 		created.paths = append(created.paths, path)
 	}
 	return created, nil
+}
+
+func validName(name string) bool {
+	return name == filepath.Base(name) && filepath.IsLocal(name) && name != "."
+}
+
+// addFolder creates a folder for the current user. It must not exist yet.
+func (c *Created) addFolder(path string) error {
+	_, err := createPending(func() (entry, error) { return entry{path: path}, os.Mkdir(path, dirPerm) })
+	if err != nil {
+		return err
+	}
+	c.paths = append(c.paths, path)
+	return restrictToUser(path, true)
 }
 
 // Keep makes the files permanent.

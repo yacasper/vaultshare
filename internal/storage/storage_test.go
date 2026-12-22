@@ -201,10 +201,40 @@ func TestCreateFilesKeepsExistingDirectory(t *testing.T) {
 	checkEntries(t, dir, "other")
 }
 
+func TestCreateFilesInFolders(t *testing.T) {
+	parent := t.TempDir()
+	dir := filepath.Join(parent, "out")
+	files := []File{{"top", []byte("t")}, {"a/1", []byte("1")}, {"a/2", []byte("2")}, {"b/1", []byte("3")}}
+	created, err := CreateFiles(dir, files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkEntries(t, dir, "a", "b", "top")
+	checkEntries(t, filepath.Join(dir, "a"), "1", "2")
+	if got, err := os.ReadFile(filepath.Join(dir, "b", "1")); err != nil || string(got) != "3" {
+		t.Errorf("read %q, %v", got, err)
+	}
+	if err := created.Remove(); err != nil {
+		t.Error(err)
+	}
+	checkEntries(t, parent)
+
+	// An existing folder is never filled up, and everything else is undone.
+	if err := os.MkdirAll(filepath.Join(dir, "b"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := CreateFiles(dir, files); !errors.Is(err, fs.ErrExist) {
+		t.Errorf("err = %v", err)
+	}
+	checkEntries(t, dir, "b")
+	checkEntries(t, filepath.Join(dir, "b"))
+	checkNothingPending(t)
+}
+
 func TestCreateFilesRejectsUnsafeNames(t *testing.T) {
 	parent := t.TempDir()
 	dir := filepath.Join(parent, "out")
-	for _, name := range []string{"", ".", "..", "../x", "a/b", "/x"} {
+	for _, name := range []string{"", ".", "..", "../x", "/x", "a/", "a/..", "../a/b", "a/b/c", "a//b"} {
 		if _, err := CreateFiles(dir, []File{{"ok", nil}, {name, nil}}); err == nil {
 			t.Errorf("accepted %q", name)
 		}
