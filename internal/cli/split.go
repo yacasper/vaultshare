@@ -174,12 +174,14 @@ func (e *env) save(dir string, b *recovery.Bundle) error {
 	e.say("\nThreshold: %d of %d", k, n)
 	e.say(`
 What to do now:
-  1. Give every Share to a different person or keep it in a different place.
-  2. Make several copies of the Payload. Never keep it together with enough
-     Shares, and make sure that the holders can find it.
+  1. Give every holder one Share and a copy of the Payload. A single Share with
+     the Payload does not reveal the secret. Any %d holders together can recover
+     it, even without you.
+  2. Keep a copy of the Payload yourself. Without it, the Shares are useless.
   3. Delete the Shares from this folder. Until then, anyone who can read the
      folder can recover the secret.
-  4. Run "vaultshare drill" now and then to practice recovery.`)
+  4. Check the files once a year: choose "Check Bundle" in the menu, or run
+     "vaultshare verify".`, k)
 	if n == k {
 		e.say("\nWarning: all %d Shares are needed. If one is lost, the secret is lost too.", n)
 	}

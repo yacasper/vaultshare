@@ -281,6 +281,7 @@ func TestInteractiveSplit(t *testing.T) {
 		secret, secret,
 	}, "split")
 	r.check(t, ExitOK, "Threshold: 3 of 5", "do not match")
+	r.check(t, ExitOK, "Any 3 holders together can recover", "")
 	if strings.Contains(r.stdout+r.stderr, secret) {
 		t.Error("the secret was printed")
 	}
