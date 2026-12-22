@@ -62,6 +62,7 @@ func (e *env) split(s *scheme, file string, stdin bool) error {
 	if err != nil {
 		return err
 	}
+	defer b.Wipe()
 	return e.save(s.output, b)
 }
 

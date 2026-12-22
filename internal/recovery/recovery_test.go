@@ -242,6 +242,20 @@ func TestSecretWipe(t *testing.T) {
 	}
 }
 
+func TestWipeShares(t *testing.T) {
+	b := mustCreate(t, 2, 2)
+	shares := pick(b, 1, 2)
+	WipeShares(shares)
+	b.Wipe()
+	for i := range shares {
+		for _, data := range [][]byte{shares[i].Data, b.Shares[i].Data} {
+			if len(data) == 0 || !bytes.Equal(data, make([]byte, len(data))) {
+				t.Errorf("share %d still holds %x", i+1, data)
+			}
+		}
+	}
+}
+
 func TestRefresh(t *testing.T) {
 	old := mustCreate(t, 3, 2)
 	later := now.Add(time.Hour)

@@ -28,6 +28,7 @@ may already have been copied, change the secret itself.`,
 			if err != nil {
 				return err
 			}
+			defer recovery.WipeShares(shares)
 			if !cmd.Flags().Changed("shares") {
 				next.shares = payload.TotalShares
 			}
@@ -45,6 +46,7 @@ may already have been copied, change the secret itself.`,
 			if err != nil {
 				return err
 			}
+			defer b.Wipe()
 			if err := e.save(next.output, b); err != nil {
 				return err
 			}

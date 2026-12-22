@@ -80,6 +80,7 @@ func loadMixed(s sources, paths []string) (*bundle.Payload, []recovery.NamedShar
 }
 
 func (e *env) verify(payload *bundle.Payload, shares []recovery.NamedShare) error {
+	defer recovery.WipeShares(shares)
 	if payload == nil {
 		for _, share := range shares[1:] {
 			if !share.Equal(shares[0].Meta) {
@@ -156,6 +157,7 @@ still find the Payload and enough Shares, and whether they work.`,
 			if err != nil {
 				return err
 			}
+			defer recovery.WipeShares(shares)
 			e.note("\nStep 3. Trying to recover the secret...\n")
 			secret, err := recovery.Restore(payload, shares)
 			if err != nil {

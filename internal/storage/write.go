@@ -17,39 +17,70 @@ const (
 // existing file is replaced only if overwrite is set; otherwise the error
 // matches fs.ErrExist. The path never holds partially written data.
 func WriteFile(path string, data []byte, overwrite bool) error {
-	if !overwrite {
-		// Reserve the name. Unlike a hard link, this also works on FAT and
-		// exFAT, which are common on USB drives.
+	if overwrite {
+		return replaceFile(path, data)
+	}
+	if err := createFile(path, data); err != nil {
+		return err
+	}
+	pending.Lock()
+	defer pending.Unlock()
+	forget(path)
+	return nil
+}
+
+// createFile writes a new file and leaves it on the pending list.
+func createFile(path string, data []byte) error {
+	// Reserve the name. Unlike a hard link, this also works on FAT and exFAT,
+	// which are common on USB drives.
+	_, err := createPending(func() (entry, error) {
 		file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, filePerm) //nolint:gosec // The user chooses the path.
 		if err != nil {
-			return err
+			return entry{}, err
 		}
 		if err := file.Close(); err != nil {
-			return errors.Join(err, os.Remove(path))
+			return entry{}, errors.Join(err, os.Remove(path))
 		}
+		return entry{path: path}, nil
+	})
+	if err != nil {
+		return err
 	}
 	if err := replaceFile(path, data); err != nil {
-		if !overwrite {
-			err = errors.Join(err, os.Remove(path))
-		}
-		return err
+		return errors.Join(err, removeNow(path))
 	}
 	return nil
 }
 
 func replaceFile(path string, data []byte) error {
 	dir := filepath.Dir(path)
-	temp, err := os.CreateTemp(dir, ".vaultshare-*.tmp") // Created with mode 0600.
+	temp, err := createPending(func() (entry, error) {
+		file, err := os.CreateTemp(dir, ".vaultshare-*.tmp") // Created with mode 0600.
+		if err != nil {
+			return entry{}, err
+		}
+		return entry{path: file.Name(), file: file}, nil
+	})
 	if err != nil {
 		return err
 	}
-	if err := writeAndClose(temp, data); err != nil {
-		return errors.Join(err, os.Remove(temp.Name()))
+	if err := writeAndClose(temp.file, data); err != nil {
+		return errors.Join(err, removeNow(temp.path))
 	}
-	if err := os.Rename(temp.Name(), path); err != nil {
-		return errors.Join(err, os.Remove(temp.Name()))
+	if err := rename(temp.path, path); err != nil {
+		return errors.Join(err, removeNow(temp.path))
 	}
 	syncDir(dir)
+	return nil
+}
+
+func rename(from, to string) error {
+	pending.Lock()
+	defer pending.Unlock()
+	if err := os.Rename(from, to); err != nil {
+		return err
+	}
+	forget(from)
 	return nil
 }
 
@@ -71,14 +102,15 @@ type File struct {
 	Data []byte
 }
 
-// Created lists what CreateFiles made, so that it can be undone.
+// Created lists what CreateFiles made. Until Keep is called, the files are
+// provisional: Abort removes them.
 type Created struct {
-	files []string
-	dir   string // Empty if the directory already existed.
+	paths []string // The directory comes first if it is new.
 }
 
 // CreateFiles writes all files into dir or none of them. It creates the
-// directory if needed and never overwrites anything.
+// directory if needed and never overwrites anything. The caller must finish
+// with Keep or Remove.
 func CreateFiles(dir string, files []File) (*Created, error) {
 	for _, file := range files {
 		if file.Name != filepath.Base(file.Name) || !filepath.IsLocal(file.Name) || file.Name == "." {
@@ -89,9 +121,10 @@ func CreateFiles(dir string, files []File) (*Created, error) {
 	if err := os.MkdirAll(filepath.Dir(dir), dirPerm); err != nil {
 		return nil, err
 	}
-	switch err := os.Mkdir(dir, dirPerm); {
+	_, err := createPending(func() (entry, error) { return entry{path: dir}, os.Mkdir(dir, dirPerm) })
+	switch {
 	case err == nil:
-		created.dir = dir
+		created.paths = append(created.paths, dir)
 		if err := restrictToUser(dir, true); err != nil {
 			return nil, errors.Join(err, created.Remove())
 		}
@@ -100,23 +133,21 @@ func CreateFiles(dir string, files []File) (*Created, error) {
 	}
 	for _, file := range files {
 		path := filepath.Join(dir, file.Name)
-		if err := WriteFile(path, file.Data, false); err != nil {
+		if err := createFile(path, file.Data); err != nil {
 			return nil, errors.Join(err, created.Remove())
 		}
-		created.files = append(created.files, path)
+		created.paths = append(created.paths, path)
 	}
 	return created, nil
 }
 
+// Keep makes the files permanent.
+func (c *Created) Keep() {
+	pending.Lock()
+	defer pending.Unlock()
+	forget(c.paths...)
+}
+
 // Remove deletes everything that CreateFiles created. Files added to the
 // directory by others are kept.
-func (c *Created) Remove() error {
-	var errs []error
-	for _, path := range c.files {
-		errs = append(errs, os.Remove(path))
-	}
-	if c.dir != "" {
-		errs = append(errs, os.Remove(c.dir))
-	}
-	return errors.Join(errs...)
-}
+func (c *Created) Remove() error { return removeNow(c.paths...) }

@@ -24,13 +24,19 @@ type Saved struct {
 }
 
 // Save writes a bundle into dir, reads it back and verifies it. Existing files
-// are never overwritten. On any error, everything that was written is removed.
+// are never overwritten. On any error, everything that was written is removed;
+// storage.Abort does the same if the program is interrupted.
 func Save(dir string, b *Bundle) (*Saved, error) {
 	data, err := b.Payload.Encode()
 	if err != nil {
 		return nil, err
 	}
 	files := []storage.File{{Name: PayloadFileName, Data: data}}
+	defer func() {
+		for _, file := range files {
+			crypto.Wipe(file.Data)
+		}
+	}()
 	saved := &Saved{Payload: filepath.Join(dir, PayloadFileName)}
 	for _, share := range b.Shares {
 		data, err := share.Encode()
@@ -49,6 +55,7 @@ func Save(dir string, b *Bundle) (*Saved, error) {
 	if err := verifySaved(saved, b.Payload.Ciphertext); err != nil {
 		return nil, errors.Join(fmt.Errorf("%w: %w", ErrVerification, err), created.Remove())
 	}
+	created.Keep()
 	return saved, nil
 }
 
@@ -66,6 +73,7 @@ func verifySaved(saved *Saved, ciphertext []byte) error {
 	if err != nil {
 		return err
 	}
+	defer WipeShares(shares)
 	checked, err := Check(payload, shares)
 	if err != nil {
 		return err

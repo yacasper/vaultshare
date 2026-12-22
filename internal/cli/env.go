@@ -18,6 +18,7 @@ import (
 	"golang.org/x/term"
 
 	"github.com/yacasper/vaultshare/internal/crypto"
+	"github.com/yacasper/vaultshare/internal/storage"
 )
 
 // env is everything a command needs from the outside. Results go to out;
@@ -56,9 +57,11 @@ var terminalCleanup atomic.Pointer[func()]
 // Run executes the command line and returns the process exit code.
 func Run(args []string) int {
 	signals := make(chan os.Signal, 1)
-	signal.Notify(signals, os.Interrupt, syscall.SIGTERM)
+	// SIGHUP means that the terminal window was closed.
+	signal.Notify(signals, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 	go func() {
 		<-signals
+		storage.Abort()
 		if cleanup := terminalCleanup.Load(); cleanup != nil {
 			(*cleanup)()
 		}
@@ -66,6 +69,7 @@ func Run(args []string) int {
 		os.Exit(ExitCancelled)
 	}()
 
+	disableCoreDumps()
 	stdin, stderr := int(os.Stdin.Fd()), int(os.Stderr.Fd())
 	e := &env{
 		in:           os.Stdin,

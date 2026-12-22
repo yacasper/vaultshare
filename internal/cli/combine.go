@@ -42,6 +42,7 @@ secret to a file, or --stdout to pass it to another program.`,
 			if err != nil {
 				return err
 			}
+			defer recovery.WipeShares(shares)
 			secret, err := recovery.Restore(payload, shares)
 			if err != nil {
 				return err

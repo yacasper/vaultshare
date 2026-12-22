@@ -30,10 +30,24 @@ type Bundle struct {
 	Shares  []bundle.Share
 }
 
+// Wipe overwrites the Share data in memory.
+func (b *Bundle) Wipe() {
+	for _, share := range b.Shares {
+		crypto.Wipe(share.Data)
+	}
+}
+
 // NamedShare is a Share with a name for error messages, usually its path.
 type NamedShare struct {
 	Name string
 	bundle.Share
+}
+
+// WipeShares overwrites the data of loaded Shares in memory.
+func WipeShares(shares []NamedShare) {
+	for _, share := range shares {
+		crypto.Wipe(share.Data)
+	}
 }
 
 // Secret is a recovered secret. Call Wipe when it is no longer needed.

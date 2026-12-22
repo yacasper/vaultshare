@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -37,6 +38,21 @@ func TestBinaryHasNoNetworkProtocols(t *testing.T) {
 		if slices.Contains(deps, banned) {
 			t.Errorf("the binary must not depend on %s", banned)
 		}
+	}
+}
+
+// The flag library refers to a few types of "net". The linker must have dropped
+// everything that could open a connection or look up a name.
+func TestBinaryCannotConnect(t *testing.T) {
+	binary := filepath.Join(t.TempDir(), "vaultshare")
+	command(t, "go", "build", "-o", binary, "./cmd/vaultshare")
+	symbols := command(t, "go", "tool", "nm", binary)
+	if !strings.Contains(symbols, "internal/recovery.Restore") {
+		t.Fatal("symbol list looks incomplete")
+	}
+	networking := regexp.MustCompile(`(?m) [Tt] (net\.\S*(Dial|Listen|Resolver|Conn\b|lookup)\S*|(syscall|golang\.org/x/sys/\w+)\.(connect|Connect|ConnectEx|socket|Socket|WSASocket|sendto|Sendto))$`)
+	if found := networking.FindAllString(symbols, 10); found != nil {
+		t.Errorf("the binary contains network code: %q", found)
 	}
 }
 

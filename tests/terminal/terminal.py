@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Drive vaultshare in a real pseudo-terminal. Run by terminal_test.go.
+
+Usage: terminal.py <program> <empty directory>
+"""
+
+import os
+import pty
+import re
+import select
+import signal
+import sys
+import time
+
+PROGRAM, WORK_DIR = sys.argv[1:3]
+SECRET = "s3cret \u2713 value"
+SHOW, HIDE = "\x1b[?1049h", "\x1b[?1049l"
+# The shell stays in charge of the terminal and reports its state afterwards.
+WRAPPER = 'trap : INT; "$@"; echo "EXIT=$?."; stty -a; echo DONE'
+
+
+def session(args, steps, timeout=10):
+    """Answer each expected prompt; return (exit code, output, echo is on)."""
+    pid, fd = pty.fork()
+    if pid == 0:
+        os.chdir(WORK_DIR)
+        os.execv("/bin/sh", ["sh", "-c", WRAPPER, "sh", PROGRAM, *args])
+    output, position = b"", 0
+
+    def wait_for(text):
+        nonlocal output, position
+        deadline = time.time() + timeout
+        while text.encode() not in output[position:]:
+            if time.time() > deadline:
+                sys.exit(f"timeout waiting for {text!r}, got {output[position:]!r}")
+            if select.select([fd], [], [], 0.1)[0]:
+                output += os.read(fd, 65536)
+        position = output.index(text.encode(), position) + len(text.encode())
+
+    for prompt, answer in steps:
+        wait_for(prompt)
+        time.sleep(0.05)  # Let the program turn echo off first.
+        os.write(fd, answer.encode())
+    wait_for("DONE")
+    os.close(fd)
+    os.waitpid(pid, 0)
+    text, status = output.decode(errors="replace").rsplit("EXIT=", 1)
+    echo = re.search(r"(?<!-)\becho\b", status) is not None
+    return int(status.split(".")[0]), text, echo
+
+
+def check(name, *conditions):
+    if not all(conditions):
+        sys.exit(f"{name} failed: {conditions}")
+    print("ok:", name)
+
+
+signal.alarm(100)
+
+code, out, echo = session(
+    ["split"],
+    [("shares [3]", "\r"), ("threshold [2]", "\r"), ("output]", "\r"),
+     ("hidden): ", SECRET + "\r"), ("Confirm secret: ", SECRET + "\r")],
+)
+check("typed secret is not echoed", code == 0, SECRET not in out, echo)
+
+code, out, echo = session(["split", "-o", "x", "-n", "3", "-k", "2"], [("hidden): ", "abc\x03")])
+check("Ctrl+C at the password", code == 9, "Cancelled." in out, echo,
+      not os.path.exists(os.path.join(WORK_DIR, "x")))
+
+bundle = os.path.join(WORK_DIR, "vaultshare-output")
+payload, share1, share2, share3 = (
+    os.path.join(bundle, name) for name in ("payload.vsb", "share-1.vss", "share-2.vss", "share-3.vss"))
+combine = ["combine", "-p", payload, "-s", share1]
+
+code, out, echo = session(
+    combine, [("Share 2 of 2", share3 + "\r"), ("[no]: ", "yes\r"), ("hide it. ", "\r")])
+check("secret is shown on the alternate screen only", code == 0, echo, out.count(SECRET) == 1,
+      -1 < out.find(SHOW) < out.find(SECRET) < out.find(HIDE))
+
+code, out, echo = session([*combine, "-s", share2], [("[no]: ", "yes\r"), ("hide it. ", "\x03")])
+check("Ctrl+C hides the secret", code == 9, echo, -1 < out.find(SECRET) < out.rfind(HIDE))
+
+code, out, echo = session(
+    [], [("Select option: ", "3\r"), ("Payload file", payload + "\r"), ("Share 1", share1 + "\r"),
+         ("Share 2", share2 + "\r"), ("Full check passed", ""), ("Select option: ", "8\r")])
+check("menu", code == 0, echo)
