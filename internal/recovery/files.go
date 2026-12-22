@@ -1,0 +1,134 @@
+package recovery
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"path/filepath"
+
+	"github.com/yacasper/vaultshare/internal/bundle"
+	"github.com/yacasper/vaultshare/internal/crypto"
+	"github.com/yacasper/vaultshare/internal/storage"
+)
+
+// PayloadFileName is the name of the Payload in a new bundle.
+const PayloadFileName = "payload.vsb"
+
+// errVerification means that saved files do not hold the bundle.
+var errVerification = errors.New("saved bundle failed verification")
+
+// Saved holds the paths of a saved bundle.
+type Saved struct {
+	Payload string
+	Shares  []string
+}
+
+// Save writes a bundle into dir, reads it back and verifies it. Existing files
+// are never overwritten. On any error, everything that was written is removed.
+func Save(dir string, b *Bundle) (*Saved, error) {
+	data, err := b.Payload.Encode()
+	if err != nil {
+		return nil, err
+	}
+	files := []storage.File{{Name: PayloadFileName, Data: data}}
+	saved := &Saved{Payload: filepath.Join(dir, PayloadFileName)}
+	for _, share := range b.Shares {
+		data, err := share.Encode()
+		if err != nil {
+			return nil, err
+		}
+		name := fmt.Sprintf("share-%d.vss", share.Index)
+		files = append(files, storage.File{Name: name, Data: data})
+		saved.Shares = append(saved.Shares, filepath.Join(dir, name))
+	}
+
+	created, err := storage.CreateFiles(dir, files)
+	if err != nil {
+		return nil, err
+	}
+	if err := verifySaved(saved, b.Payload.Ciphertext); err != nil {
+		return nil, errors.Join(fmt.Errorf("%w: %w", errVerification, err), created.Remove())
+	}
+	return saved, nil
+}
+
+// verifySaved proves that the files recover the secret and that every Share
+// takes part in at least one successful reconstruction.
+func verifySaved(saved *Saved, ciphertext []byte) error {
+	payload, err := LoadPayload(saved.Payload)
+	if err != nil {
+		return err
+	}
+	if !bytes.Equal(payload.Ciphertext, ciphertext) {
+		return errors.New("payload differs from the original")
+	}
+	shares, err := LoadShares(saved.Shares)
+	if err != nil {
+		return err
+	}
+	checked, err := Check(payload, shares)
+	if err != nil {
+		return err
+	}
+	if len(checked.Distinct) != int(payload.TotalShares) {
+		return fmt.Errorf("%d of %d shares are present", len(checked.Distinct), payload.TotalShares)
+	}
+
+	// Decrypt once and compare the keys of the other groups with that key. The
+	// last group overlaps the one before it if N is not a multiple of K.
+	n, k := len(shares), int(payload.Threshold)
+	key, err := reconstruct(payload, shares[:k])
+	if err != nil {
+		return err
+	}
+	defer crypto.Wipe(key)
+	secret, err := open(payload, key)
+	if err != nil {
+		return err
+	}
+	secret.Wipe()
+	for end := 2 * k; end < n+k; end += k {
+		group := shares[min(end, n)-k : min(end, n)]
+		other, err := reconstruct(payload, group)
+		if err != nil {
+			return err
+		}
+		same := bytes.Equal(other, key)
+		crypto.Wipe(other)
+		if !same {
+			return fmt.Errorf("%s to %s give a different key", group[0].Name, group[k-1].Name)
+		}
+	}
+	return nil
+}
+
+// LoadPayload reads and parses a .vsb file.
+func LoadPayload(path string) (bundle.Payload, error) {
+	data, err := storage.ReadFile(path, bundle.MaxPayloadFileSize)
+	if err != nil {
+		return bundle.Payload{}, err
+	}
+	payload, err := bundle.ParsePayload(data)
+	if err != nil {
+		return bundle.Payload{}, fmt.Errorf("%s: %w", path, err)
+	}
+	return payload, nil
+}
+
+// LoadShares reads and parses .vss files.
+func LoadShares(paths []string) ([]NamedShare, error) {
+	shares := make([]NamedShare, 0, len(paths))
+	for _, path := range paths {
+		data, err := storage.ReadFile(path, bundle.MaxShareFileSize)
+		if err != nil {
+			return nil, err
+		}
+		share, err := bundle.ParseShare(data)
+		crypto.Wipe(data)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", path, err)
+		}
+		shares = append(shares, NamedShare{Name: path, Share: share})
+	}
+	return shares, nil
+}
