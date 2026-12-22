@@ -3,15 +3,12 @@ package bundle
 import (
 	"bytes"
 	"crypto/sha512"
-	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
-	"time"
-	"uuid"
 
 	"github.com/yacasper/vaultshare/internal/crypto"
 	"github.com/yacasper/vaultshare/internal/shamir"
@@ -19,22 +16,13 @@ import (
 
 const vectorDir = "../../tests/testdata/v1"
 
-func readJSON(t *testing.T, path string, v any) {
+func readVector(t *testing.T, path string) []byte {
 	t.Helper()
 	data, err := os.ReadFile(filepath.Join(vectorDir, path))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := json.Unmarshal(data, v); err != nil {
-		t.Fatal(err)
-	}
-}
-
-type b64 []byte
-
-func (b *b64) UnmarshalText(text []byte) (err error) {
-	*b, err = base64.RawURLEncoding.Strict().DecodeString(string(text))
-	return err
+	return data
 }
 
 type hexBytes []byte
@@ -42,14 +30,6 @@ type hexBytes []byte
 func (b *hexBytes) UnmarshalText(text []byte) (err error) {
 	*b, err = hex.DecodeString(string(text))
 	return err
-}
-
-type metaJSON struct {
-	BundleID    uuid.UUID `json:"bundle_id"`
-	Generation  uint32    `json:"generation"`
-	CreatedAt   time.Time `json:"created_at"`
-	TotalShares uint8     `json:"total_shares"`
-	Threshold   uint8     `json:"threshold"`
 }
 
 // The vectors were produced by an independent Python implementation. They must
@@ -64,21 +44,17 @@ func TestVectors(t *testing.T) {
 				AAD         hexBytes `json:"aad_hex"`
 				FrameSHA384 hexBytes `json:"frame_sha384"`
 			}
-			readJSON(t, name+"/expected.json", &want)
-
-			var pj struct {
-				metaJSON
-				ShareDigests []b64 `json:"share_digests"`
-				Nonce        b64   `json:"nonce"`
-				Ciphertext   b64   `json:"ciphertext"`
-			}
-			readJSON(t, name+"/payload.vsb", &pj)
-			payload := Payload{Meta: Meta(pj.metaJSON), Nonce: pj.Nonce, Ciphertext: pj.Ciphertext}
-			for _, digest := range pj.ShareDigests {
-				payload.ShareDigests = append(payload.ShareDigests, Digest(digest))
-			}
-			if err := payload.Validate(); err != nil {
+			if err := json.Unmarshal(readVector(t, name+"/expected.json"), &want); err != nil {
 				t.Fatal(err)
+			}
+
+			data := readVector(t, name+"/payload.vsb")
+			payload, err := ParsePayload(data)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got, err := payload.Encode(); err != nil || !bytes.Equal(got, data) {
+				t.Errorf("Payload.Encode differs from the vector: %v", err)
 			}
 			if got := payload.AAD(); !bytes.Equal(got, want.AAD) {
 				t.Errorf("AAD = %x\nwant  %x", got, want.AAD)
@@ -86,13 +62,14 @@ func TestVectors(t *testing.T) {
 
 			var parts [][]byte
 			for i := range payload.TotalShares {
-				var sj struct {
-					metaJSON
-					Index uint8 `json:"share_index"`
-					Data  b64   `json:"share_data"`
+				data := readVector(t, fmt.Sprintf("%s/share-%d.vss", name, i+1))
+				share, err := ParseShare(data)
+				if err != nil {
+					t.Fatal(err)
 				}
-				readJSON(t, fmt.Sprintf("%s/share-%d.vss", name, i+1), &sj)
-				share := Share{Meta: Meta(sj.metaJSON), Index: sj.Index, Data: sj.Data}
+				if got, err := share.Encode(); err != nil || !bytes.Equal(got, data) {
+					t.Errorf("Share.Encode differs from the vector: %v", err)
+				}
 				if err := payload.CheckShare(share); err != nil {
 					t.Error(err)
 				}

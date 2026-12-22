@@ -1,6 +1,6 @@
 FUZZTIME ?= 30s
 
-.PHONY: build test test-linux vet-windows fuzz fuzz-frame fuzz-combine lint vuln check
+.PHONY: build test test-linux vet-windows fuzz lint vuln check
 
 build:
 	CGO_ENABLED=0 go build -trimpath -o bin/ ./cmd/vaultshare
@@ -20,13 +20,12 @@ vet-windows:
 	GOOS=windows go vet ./...
 
 # Go runs one fuzz target per command. Use `make -j fuzz` to run them in parallel.
-fuzz: fuzz-frame fuzz-combine
+FUZZ_TARGETS := bundle/DecodeFrame bundle/ParsePayload bundle/ParseShare shamir/Combine
 
-fuzz-frame:
-	go test -run '^$$' -fuzz '^FuzzDecodeFrame$$' -fuzztime $(FUZZTIME) -parallel 4 ./internal/bundle
+fuzz: $(FUZZ_TARGETS:%=fuzz/%)
 
-fuzz-combine:
-	go test -run '^$$' -fuzz '^FuzzCombine$$' -fuzztime $(FUZZTIME) -parallel 4 ./internal/shamir
+fuzz/%:
+	go test -run '^$$' -fuzz '^Fuzz$(notdir $*)$$' -fuzztime $(FUZZTIME) -parallel 2 ./internal/$(patsubst %/,%,$(dir $*))
 
 lint:
 	go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0 run

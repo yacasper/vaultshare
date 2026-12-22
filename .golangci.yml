@@ -48,10 +48,10 @@ linters:
     paths:
       - internal/shamir/vault # Unmodified upstream code.
     rules:
-      # Tests run fixed commands and read files from the repository.
+      # Tests use fixed commands, repository files and sample data.
       - path: _test\.go
         linters: [gosec]
-        text: "G204|G304|G702|G703"
+        text: "G101|G204|G304|G602|G702|G703"
 
 formatters:
   exclusions:

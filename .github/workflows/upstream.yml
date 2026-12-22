@@ -1,0 +1,30 @@
+# Compares the vendored Shamir code with the latest upstream version. A failure
+# is a reminder to review the upstream change; it does not mean the copy is unsafe.
+name: upstream
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shamir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare with HashiCorp Vault
+        run: |
+          mkdir upstream
+          for file in LICENSE shamir.go shamir_test.go; do
+            curl --fail --silent --show-error --location --retry 3 \
+              --output "upstream/$file" \
+              "https://raw.githubusercontent.com/hashicorp/vault/main/shamir/$file"
+          done
+          diff --unified --exclude README.md internal/shamir/vault upstream ||
+            { echo "::error::Upstream Shamir code changed. Review the diff and update internal/shamir/vault."; exit 1; }

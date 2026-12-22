@@ -9,8 +9,9 @@ on:
 permissions:
   contents: read
 
+# Only pull requests cancel their earlier runs; every commit on main is tested.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
