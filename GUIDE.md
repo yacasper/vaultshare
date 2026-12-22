@@ -5,6 +5,7 @@ This guide needs no technical background.
 - [Recover a secret](#recover-a-secret): start here if someone left you files.
 - [Install VaultShare](#install-vaultshare)
 - [Back up a secret](#back-up-a-secret)
+- [Hand out the files](#hand-out-the-files)
 - [Keep the backup working](#keep-the-backup-working)
 - [Problems](#problems)
 
@@ -82,20 +83,49 @@ gh attestation verify <file> --repo yacasper/vaultshare
    three suits most families. Make sure that you can lose one Share.
 3. Choose a folder for the files.
 4. Type the secret twice. It is not displayed while you type.
-5. Give every Share to a different person, or keep it in a different place.
-6. Store the Payload apart from the Shares, and **make several copies of it**. A lost
-   Share can be replaced by another one, but without the Payload no number of Shares
-   helps.
-7. Delete the Shares from your computer.
-
-Also store these things next to the Payload:
-
-- a copy of VaultShare for your system, so that nobody has to look for it in ten years;
-- a printed copy of this guide;
-- a note that says who holds the Shares.
+5. [Hand out the files](#hand-out-the-files), then delete the Shares from your
+   computer.
 
 At first, keep the secret somewhere else too, until you have recovered it once on
 another computer.
+
+## Hand out the files
+
+Never keep the Payload together with enough Shares to open it. The Payload with fewer
+Shares than needed does not reveal the secret.
+
+There are two good ways to store the Payload.
+
+### Option 1: every holder gets a copy of the Payload
+
+This is the simplest way and suits most families. Give each holder a USB drive with:
+
+- `payload.vsb`, the same for everyone;
+- one Share, different for everyone;
+- a copy of VaultShare for Windows and macOS, so that nobody has to look for it in
+  ten years;
+- this guide, preferably also printed;
+- a note that says who holds the other Shares and how to reach them.
+
+Keep one more copy of the Payload yourself, without enough Shares next to it.
+
+When the secret is needed, enough holders meet and already have everything. The
+drawback: they can also do this without you.
+
+### Option 2: the Payload is kept separately
+
+Give the holders only their Shares, the program, the guide and the note. Put the
+Payload where they can get it only when the time comes, for example in a bank safe
+deposit box, with a notary or with your will. The note must say where it is.
+
+Keep **at least two copies in different places**. A lost Share can be replaced by
+another one, but without the Payload no number of Shares helps.
+
+### When the holders meet
+
+Meet at a computer that you all trust and follow
+[Recover a secret](#recover-a-secret). Do not send the Shares through one chat or
+mailbox: whoever gets into it could collect them all.
 
 ## Keep the backup working
 
@@ -103,8 +133,9 @@ another computer.
 work without showing the secret.
 
 **If a Share is lost** or somebody should no longer have one, choose `6` (Refresh
-Bundle). It creates a new Payload and new Shares. Hand them out, then destroy the old
-Payload and all old Shares, because together they still work.
+Bundle). It creates a new Payload and new Shares. Hand them out, then destroy all
+copies of the old Payload and all old Shares, because together they still work. If you
+cannot be sure that all of them are gone, change the secret itself.
 
 **If the secret changes,** create a new bundle and destroy the old one.
 
