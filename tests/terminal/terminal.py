@@ -86,3 +86,14 @@ code, out, echo = session(
     [], [("Select option: ", "3\r"), ("Payload file", payload + "\r"), ("Share 1", share1 + "\r"),
          ("Share 2", share2 + "\r"), ("Full check passed", ""), ("main menu. ", "\r"), ("Select option: ", "7\r")])
 check("menu", code == 0, echo, out.count(CLEAR) == 2, out.find(CLEAR) < out.find("VAULTSHARE"))
+
+work = os.path.basename(bundle)
+code, out, echo = session(
+    ["inspect"], [(".vss): ", work[:12] + "\t"), (work + "/", "sh\t"), ("share-", "\t"), ("share-3.vss", "2\t\r")])
+check("Tab completes paths", code == 0, echo, "Share index:     2" in out)
+
+code, out, echo = session(["inspect"], [(".vss): ", "abc\x03")])
+check("Ctrl+C at a path", code == 9, "Cancelled." in out, echo)
+
+code, out, echo = session(["inspect"], [(".vss): ", "\x04")])
+check("Ctrl+D at a path", code == 9, echo)

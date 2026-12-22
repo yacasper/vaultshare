@@ -96,7 +96,7 @@ func (e *env) askSource() (bundle.Content, error) {
 		e.note("Please enter 1 or 2.")
 	}
 	for {
-		path, err := e.askPath("File to back up (you can drag it here)", "")
+		path, err := e.askPath("File to back up (drag it here, or complete the path with Tab)", "")
 		if err != nil {
 			return bundle.Content{}, err
 		}

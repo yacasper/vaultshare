@@ -32,6 +32,7 @@ type env struct {
 	outTerminal  bool
 	altScreen    bool // The terminal can hide text again after showing it.
 	readPassword func() ([]byte, error)
+	readPath     func(prompt string) (string, error) // Line editor; nil if there is none.
 	now          func() time.Time
 }
 
@@ -59,14 +60,17 @@ func Run(args []string) int {
 	signals := make(chan os.Signal, 1)
 	// SIGHUP means that the terminal window was closed.
 	signal.Notify(signals, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
-	go func() {
-		<-signals
+	interrupt := func() {
 		storage.Abort()
 		if cleanup := terminalCleanup.Load(); cleanup != nil {
 			(*cleanup)()
 		}
 		_, _ = fmt.Fprintln(os.Stderr, "\nCancelled.")
 		os.Exit(ExitCancelled)
+	}
+	go func() {
+		<-signals
+		interrupt()
 	}()
 
 	disableCoreDumps()
@@ -82,6 +86,9 @@ func Run(args []string) int {
 		now:          time.Now,
 	}
 	e.altScreen = e.interactive && os.Getenv("TERM") != "dumb" && enableEscapes(os.Stderr)
+	if e.altScreen {
+		e.readPath = func(prompt string) (string, error) { return readPath(prompt, interrupt) }
+	}
 	return e.run(args)
 }
 
@@ -162,11 +169,17 @@ func (e *env) readLine() (string, error) {
 
 // ask returns the answer to a question, or the default for an empty answer.
 func (e *env) ask(question, def string) (string, error) {
+	return e.askWith(question, def, func(prompt string) (string, error) {
+		_, _ = fmt.Fprint(e.errOut, prompt)
+		return e.readLine()
+	})
+}
+
+func (e *env) askWith(question, def string, read func(prompt string) (string, error)) (string, error) {
 	if def != "" {
 		question += " [" + def + "]"
 	}
-	_, _ = fmt.Fprint(e.errOut, question+": ")
-	line, err := e.readLine()
+	line, err := read(question + ": ")
 	if err != nil {
 		return "", err
 	}
@@ -195,7 +208,13 @@ func (e *env) confirm(question string) (bool, error) {
 // askPath accepts what terminals insert when a file is dropped into them:
 // quoted paths, or paths with escaped spaces.
 func (e *env) askPath(question, def string) (string, error) {
-	path, err := e.ask(question, def)
+	var path string
+	var err error
+	if e.readPath != nil {
+		path, err = e.askWith(question, def, e.readPath)
+	} else {
+		path, err = e.ask(question, def)
+	}
 	if err != nil {
 		return "", err
 	}

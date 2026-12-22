@@ -81,7 +81,7 @@ gh attestation verify <file> --repo yacasper/vaultshare
 
 1. Start VaultShare, type `1` (Create Recovery Bundle) and press Enter.
 2. Choose what to back up: text, such as a password, or a file of up to 100 MiB. You
-   can drag the file into the window. Its name is stored too, in encrypted form.
+   can drag the file into the window, or type its path and complete it with the Tab key. Its name is stored too, in encrypted form.
 3. Choose how many Shares to create, and how many are needed for recovery. Two of
    three suits most families. Make sure that you can lose one Share.
 4. Choose a folder for the files.
