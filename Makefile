@@ -37,3 +37,13 @@ vuln:
 
 # Use `make -j check` to run the checks in parallel.
 check: test vet-windows lint vuln
+
+# Render the README diagram. Needs Google Chrome; set CHROME if it is elsewhere.
+CHROME ?= /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+.PHONY: diagram
+diagram:
+	for theme in light dark; do \
+		"$(CHROME)" --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,714 \
+			--screenshot="$(CURDIR)/assets/how-it-works-$$theme.png" \
+			"file://$(CURDIR)/assets/how-it-works.html#$$theme" || exit 1; \
+	done

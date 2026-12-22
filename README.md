@@ -5,6 +5,11 @@ as a password manager's master password. It encrypts the secret and splits the
 encryption key into Shares for people you trust. Recovering the secret takes the
 encrypted file and a set number of Shares, for example any two of three.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-dark.png">
+  <img src="assets/how-it-works-light.png" alt="How VaultShare works. Back up: VaultShare encrypts your secret on your computer and creates a Payload, which is the encrypted secret, and three Shares of the key for different people or places. Recover: the Payload and any two Shares give the secret back. The Payload with one Share stays locked.">
+</picture>
+
 ## Install
 
 The first release is being tested. Pre-releases are on the

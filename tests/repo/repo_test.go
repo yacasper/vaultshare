@@ -88,6 +88,9 @@ func TestFilesHaveNoCyrillic(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		if filepath.Ext(name) == ".png" {
+			data = nil // Random bytes can look like letters; check only the name.
+		}
 		for i, line := range strings.Split(name+"\n"+string(data), "\n") {
 			if strings.ContainsFunc(line, func(r rune) bool { return unicode.Is(unicode.Cyrillic, r) }) {
 				t.Errorf("%s:%d contains Cyrillic text", name, i)

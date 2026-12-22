@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!-- Source of how-it-works-light.png and how-it-works-dark.png. Render with "make diagram". -->
+<html lang="en">
+<meta charset="utf-8">
+<title>How VaultShare works</title>
+<style>
+  :root { --bg:#f6f8fa; --card:#fff; --line:#d0d7de; --text:#1f2328; --muted:#59636e;
+          --secret:#9a6700; --secret-bg:#fff8e1; --lock:#0969da; --lock-bg:#e6f2ff;
+          --key:#1a7f37; --key-bg:#e6f8ea; --no:#cf222e; --no-bg:#ffebe9; }
+  html.dark { --bg:#0d1117; --card:#161b22; --line:#3d444d; --text:#f0f6fc; --muted:#a3adb8;
+          --secret:#e3b341; --secret-bg:#2b2410; --lock:#58a6ff; --lock-bg:#10243e;
+          --key:#56d364; --key-bg:#10291a; --no:#ff7b72; --no-bg:#341a1c; }
+  * { box-sizing:border-box; margin:0; }
+  body { width:1200px; height:714px; padding:32px 36px; background:var(--bg); color:var(--text);
+         font:18px/1.35 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif; }
+  h2 { font-size:25px; margin-bottom:16px; }
+  h2 span { color:var(--muted); font-weight:400; font-size:20px; margin-left:8px; }
+  svg { width:38px; height:38px; fill:none; stroke:currentColor; stroke-width:1.8;
+        stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  b { display:block; font-size:20px; }
+  small { display:block; font-size:16px; color:var(--muted); }
+  .box { background:var(--card); border:2px solid var(--line); border-radius:14px; padding:14px 18px;
+         display:flex; align-items:center; gap:14px; }
+  .secret { color:var(--secret); background:var(--secret-bg); border-color:currentColor; }
+  .lock { color:var(--lock); background:var(--lock-bg); border-color:currentColor; }
+  .key { color:var(--key); background:var(--key-bg); border-color:currentColor; }
+  .no { color:var(--no); background:var(--no-bg); border-color:currentColor; }
+  .box b { color:var(--text); }
+  .arrow { color:var(--muted); justify-self:center; }
+  .arrow svg { width:44px; }
+  .create { display:grid; grid-template-columns:230px 60px 310px 60px 1fr; align-items:center; gap:0 8px; }
+  .app { display:block; padding:20px; }
+  .app ol { padding-left:22px; margin:10px 0; }
+  .app li { margin:5px 0; }
+  .out { display:grid; gap:10px; }
+  .out .box { padding:10px 18px; }
+  hr { border:0; border-top:2px dashed var(--line); margin:28px 0 24px; }
+  .recover .box { height:80px; }
+  .recover { display:grid; grid-template-columns:1fr 26px 1fr 26px 1fr 60px 1.25fr; align-items:center; gap:14px 6px; }
+  .plus { text-align:center; font-size:28px; color:var(--muted); }
+  .none { border-style:dashed; color:var(--muted); background:none; }
+  .none b { color:var(--muted); font-weight:500; }
+</style>
+<svg style="display:none">
+  <symbol id="secret" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M7 10v4M5.3 11l3.4 2M8.7 11l-3.4 2M13 10v4M11.3 11l3.4 2M14.7 11l-3.4 2M17 15h2"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol>
+  <symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7 20 3M16.5 6.5l3 3"/></symbol>
+  <symbol id="no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 8.5 7 7M15.5 8.5l-7 7"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19M15 6l6 6-6 6"/></symbol>
+</svg>
+
+<h2>1. Back up <span>Turn one secret into files that are safe to hand out</span></h2>
+<div class="create">
+  <div class="box secret"><svg><use href="#secret"/></svg><div><b>Your secret</b><small>password or file</small></div></div>
+  <div class="arrow"><svg><use href="#arrow"/></svg></div>
+  <div class="box app"><b>VaultShare</b>
+    <ol><li>Encrypts the secret with a new random key</li><li>Splits the key into Shares</li></ol>
+    <small>On your computer, without internet</small></div>
+  <div class="arrow"><svg><use href="#arrow"/></svg></div>
+  <div class="out">
+    <div class="box lock"><svg><use href="#lock"/></svg><div><b>Payload</b><small>the encrypted secret; keep several copies</small></div></div>
+    <div class="box key"><svg><use href="#key"/></svg><div><b>Share 1</b><small>for example, your partner</small></div></div>
+    <div class="box key"><svg><use href="#key"/></svg><div><b>Share 2</b><small>a friend</small></div></div>
+    <div class="box key"><svg><use href="#key"/></svg><div><b>Share 3</b><small>a bank safe</small></div></div>
+  </div>
+</div>
+<hr>
+<h2>2. Recover <span>Any 2 of the 3 Shares are enough; you choose the numbers</span></h2>
+<div class="recover">
+  <div class="box lock"><svg><use href="#lock"/></svg><b>Payload</b></div><div class="plus">+</div>
+  <div class="box key"><svg><use href="#key"/></svg><b>Share 1</b></div><div class="plus">+</div>
+  <div class="box key"><svg><use href="#key"/></svg><b>Share 3</b></div>
+  <div class="arrow"><svg><use href="#arrow"/></svg></div>
+  <div class="box secret"><svg><use href="#secret"/></svg><div><b>Your secret</b><small>even if Share 2 is lost</small></div></div>
+
+  <div class="box lock"><svg><use href="#lock"/></svg><b>Payload</b></div><div class="plus">+</div>
+  <div class="box key"><svg><use href="#key"/></svg><b>Share 2</b></div><div class="plus"></div>
+  <div class="box none"><b>no other Share</b></div>
+  <div class="arrow"><svg><use href="#arrow"/></svg></div>
+  <div class="box no"><svg><use href="#no"/></svg><div><b>Stays locked</b><small>one Share reveals nothing</small></div></div>
+</div>
+<script>if (location.hash === "#dark") document.documentElement.classList.add("dark")</script>
+</html>
