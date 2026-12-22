@@ -14,6 +14,7 @@ import time
 
 PROGRAM, WORK_DIR = sys.argv[1:3]
 SECRET = "s3cret \u2713 value"
+CLEAR = "\x1b[H\x1b[2J"
 SHOW, HIDE = "\x1b[?1049h", "\x1b[?1049l"
 # The shell stays in charge of the terminal and reports its state afterwards.
 WRAPPER = 'trap : INT; "$@"; echo "EXIT=$?."; stty -a; echo DONE'
@@ -84,4 +85,4 @@ check("Ctrl+C hides the secret", code == 9, echo, -1 < out.find(SECRET) < out.rf
 code, out, echo = session(
     [], [("Select option: ", "3\r"), ("Payload file", payload + "\r"), ("Share 1", share1 + "\r"),
          ("Share 2", share2 + "\r"), ("Full check passed", ""), ("Select option: ", "8\r")])
-check("menu", code == 0, echo)
+check("menu", code == 0, echo, out.count(CLEAR) == 1, out.find(CLEAR) < out.find("VAULTSHARE"))

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -468,6 +469,33 @@ func TestGenerate(t *testing.T) {
 	chat([]string{"yes", ""}, "generate").check(t, ExitOK, "", "Your secret:")
 	if r := chat([]string{""}, "generate"); r.code != ExitOK || strings.Contains(r.stderr, "Your secret") {
 		t.Errorf("shown without confirmation: %s", r.stderr)
+	}
+}
+
+func TestMenuClearsScreenOnce(t *testing.T) {
+	for name, tt := range map[string]struct {
+		altScreen bool
+		args      []string
+		want      int
+	}{
+		"menu":           {true, nil, 1},
+		"plain terminal": {false, nil, 0},
+		"command":        {true, []string{"version"}, 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var errOut bytes.Buffer
+			e := &env{
+				in: strings.NewReader("9\n7\n8\n"), out: &stickyWriter{w: io.Discard}, errOut: &errOut,
+				interactive: true, altScreen: tt.altScreen, now: time.Now,
+			}
+			e.run(tt.args)
+			if got := strings.Count(errOut.String(), clearScreen); got != tt.want {
+				t.Errorf("cleared %d times, want %d: %q", got, tt.want, errOut.String())
+			}
+			if tt.want == 1 && !strings.HasPrefix(errOut.String(), clearScreen+"\nVAULTSHARE") {
+				t.Errorf("the menu does not start on a clear screen: %q", errOut.String())
+			}
+		})
 	}
 }
 

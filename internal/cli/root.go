@@ -3,6 +3,7 @@ package cli
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/spf13/cobra"
 )
@@ -56,6 +57,10 @@ func usageArgs(validate cobra.PositionalArgs) cobra.PositionalArgs {
 	}
 }
 
+// clearScreen moves to the top left corner and erases the visible text. The
+// scrollback is kept.
+const clearScreen = "\x1b[H\x1b[2J"
+
 func (e *env) menu() error {
 	items := []struct{ title, command string }{
 		{"Create Recovery Bundle", "split"},
@@ -66,6 +71,10 @@ func (e *env) menu() error {
 		{"Refresh Bundle", "refresh"},
 		{"Generate Random Secret", "generate"},
 		{"Exit", ""},
+	}
+	if e.altScreen {
+		// Clear only once: the results of each command must stay readable.
+		_, _ = fmt.Fprint(e.errOut, clearScreen)
 	}
 	for {
 		e.note("\nVAULTSHARE\nSecure Secret Recovery\n\nWhat would you like to do?\n")
