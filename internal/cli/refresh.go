@@ -52,8 +52,9 @@ may already have been copied, change the secret itself.`,
 			}
 			e.say(`
 Important: the old Payload with %d old Shares still recovers the secret.
-Destroy the old Payload and all old Shares once the new ones are in place. If
-somebody may have copied them, change the secret itself.`, payload.Threshold)
+Once the new files are in place, destroy all old Shares and every copy of the old
+Payload, including those of the holders. If you cannot be sure that all of them
+are gone, change the secret itself.`, payload.Threshold)
 			return nil
 		},
 	}
