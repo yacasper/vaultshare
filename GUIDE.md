@@ -79,11 +79,13 @@ gh attestation verify <file> --repo yacasper/vaultshare
 ## Back up a secret
 
 1. Start VaultShare, type `1` (Create Recovery Bundle) and press Enter.
-2. Choose how many Shares to create, and how many are needed for recovery. Two of
+2. Choose what to back up: text, such as a password, or a file. You can drag the file
+   into the window. Its name is not stored, so write it down for the holders.
+3. Choose how many Shares to create, and how many are needed for recovery. Two of
    three suits most families. Make sure that you can lose one Share.
-3. Choose a folder for the files.
-4. Type the secret twice. It is not displayed while you type.
-5. [Hand out the files](#hand-out-the-files), then delete the Shares from your
+4. Choose a folder for the files.
+5. If the secret is text, type it twice. It is not displayed while you type.
+6. [Hand out the files](#hand-out-the-files), then delete the Shares from your
    computer.
 
 At first, keep the secret somewhere else too, until you have recovered it once on

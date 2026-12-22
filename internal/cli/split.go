@@ -21,8 +21,8 @@ func newSplitCommand(e *env) *cobra.Command {
 		Short: "Create a recovery bundle",
 		Long: `Encrypt a secret and split the encryption key into Shares.
 
-By default the secret is typed in without being displayed. It can also be a file
-(--file), or text from another program (--stdin). One line break at the end of
+By default VaultShare asks for the secret. Typed text is not displayed. The secret
+can also be a file (--file), or text from another program (--stdin). One line break at the end of
 that text is removed. Secrets are never accepted as arguments, because other
 programs can see those.`,
 		Example: `  vaultshare split
@@ -48,14 +48,24 @@ programs can see those.`,
 }
 
 func (e *env) split(s *scheme, file string, stdin bool) error {
+	var kind bundle.Kind
+	var secret []byte
+	var err error
+	if e.interactive && file == "" && !stdin {
+		// Read a file first, so that a wrong path is noticed at once.
+		if kind, secret, err = e.askSource(); err != nil {
+			return err
+		}
+	}
+	defer func() { crypto.Wipe(secret) }()
 	if err := e.complete(s); err != nil {
 		return err
 	}
-	kind, secret, err := e.readSecret(file, stdin)
-	if err != nil {
-		return err
+	if secret == nil {
+		if kind, secret, err = e.readSecret(file, stdin); err != nil {
+			return err
+		}
 	}
-	defer crypto.Wipe(secret)
 
 	e.note("Encrypting and verifying...")
 	b, err := recovery.Create(kind, secret, s.shares, s.threshold, e.now())
@@ -64,6 +74,39 @@ func (e *env) split(s *scheme, file string, stdin bool) error {
 	}
 	defer b.Wipe()
 	return e.save(s.output, b)
+}
+
+// askSource asks what to back up. It returns the content of a file, or nil if
+// the secret is text that still has to be typed.
+func (e *env) askSource() (bundle.Kind, []byte, error) {
+	e.note("What do you want to back up?\n  1. Text, such as a password\n  2. A file")
+	for {
+		answer, err := e.ask("Select option", "1")
+		if err != nil {
+			return 0, nil, err
+		}
+		if answer == "1" {
+			return bundle.KindText, nil, nil
+		}
+		if answer == "2" {
+			break
+		}
+		e.note("Please enter 1 or 2.")
+	}
+	for {
+		path, err := e.askPath("File to back up (you can drag it here)", "")
+		if err != nil {
+			return 0, nil, err
+		}
+		if path == "" {
+			continue
+		}
+		kind, secret, err := e.readSecret(path, false)
+		if err == nil {
+			return kind, secret, nil
+		}
+		e.report(err)
+	}
 }
 
 func (e *env) readSecret(file string, stdin bool) (bundle.Kind, []byte, error) {

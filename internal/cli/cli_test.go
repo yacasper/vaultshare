@@ -273,6 +273,7 @@ func TestInteractiveSplit(t *testing.T) {
 	taken := makeBundle(t, 3)
 	dir := filepath.Join(t.TempDir(), "new bundle")
 	r := chat([]string{
+		"3", "1", // Text.
 		"1", "abc", "5", // Number of shares.
 		"6", "3", // Threshold.
 		taken.dir, `"` + dir + `"`, // Output directory.
@@ -283,7 +284,7 @@ func TestInteractiveSplit(t *testing.T) {
 	if strings.Contains(r.stdout+r.stderr, secret) {
 		t.Error("the secret was printed")
 	}
-	for _, want := range []string{"Enter a number from 2 to 255", "Enter a number from 2 to 5", "file already exists", "secret is empty"} {
+	for _, want := range []string{"Enter a number from 2 to 255", "Enter a number from 2 to 5", "file already exists", "secret is empty", "Please enter 1 or 2"} {
 		if !strings.Contains(r.stderr, want) {
 			t.Errorf("stderr lacks %q:\n%s", want, r.stderr)
 		}
@@ -295,14 +296,44 @@ func TestInteractiveSplit(t *testing.T) {
 	f.checkSecret(t, secret, 5, 1, 3)
 }
 
+func TestInteractiveSplitFile(t *testing.T) {
+	dir := t.TempDir()
+	name, empty := filepath.Join(dir, "my keys.bin"), filepath.Join(dir, "empty")
+	data := []byte("\x00\xff binary\n")
+	for path, content := range map[string][]byte{name: data, empty: nil} {
+		if err := os.WriteFile(path, content, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	out, restored := filepath.Join(dir, "out"), filepath.Join(dir, "restored")
+	// From the menu: no path, a missing file, a folder, an empty file, then the right one.
+	r := chat([]string{"1", "2", "", filepath.Join(dir, "none"), dir, empty, `"` + name + `"`, "", "", out, "", "8"})
+	r.check(t, ExitOK, "Threshold: 2 of 3", "is empty")
+	if n := strings.Count(r.stderr, "Error:"); n != 3 {
+		t.Errorf("%d errors, want 3:\n%s", n, r.stderr)
+	}
+	if strings.Contains(r.stderr, "Enter secret") {
+		t.Error("asked for text although a file was chosen")
+	}
+	script("", "combine", "-p", filepath.Join(out, "payload.vsb"), "-s", filepath.Join(out, "share-1.vss"),
+		"-s", filepath.Join(out, "share-3.vss"), "-o", restored).check(t, ExitOK, "", "")
+	if got, err := os.ReadFile(restored); err != nil || !bytes.Equal(got, data) {
+		t.Errorf("restored %q, %v", got, err)
+	}
+	// The end of input cancels both questions.
+	for _, answers := range [][]string{nil, {"2"}} {
+		chat(answers, "split").check(t, ExitCancelled, "", "cancelled")
+	}
+}
+
 func TestInteractiveSplitDefaults(t *testing.T) {
 	t.Chdir(t.TempDir())
-	chat([]string{"", "", "", secret, secret}, "split").check(t, ExitOK, "Threshold: 2 of 3", "")
+	chat([]string{"", "", "", "", secret, secret}, "split").check(t, ExitOK, "Threshold: 2 of 3", "")
 	if _, err := os.Stat("vaultshare-output/share-3.vss"); err != nil {
 		t.Error(err)
 	}
 	// The default threshold must fit a smaller number of Shares.
-	chat([]string{"2", "", "two", secret, secret}, "split").check(t, ExitOK, "all 2 Shares are needed", "")
+	chat([]string{"", "2", "", "two", secret, secret}, "split").check(t, ExitOK, "all 2 Shares are needed", "")
 }
 
 func TestInteractiveCombine(t *testing.T) {
