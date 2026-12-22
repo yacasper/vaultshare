@@ -45,6 +45,18 @@ Shares can recover the secret. If too few Shares remain, nobody can.
 
 ## Security
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/security-dark.png">
+  <img src="assets/security-light.png" alt="How VaultShare protects a secret. A random 256-bit key, used once, encrypts the secret with AES-256-GCM. The result is the Payload, which also holds a SHA-384 fingerprint of every Share. Shamir's Secret Sharing splits the key into Shares. There are 2 to the power of 256 possible keys and no password to guess, too few Shares reveal nothing, changes are detected, and nothing leaves your computer.">
+</picture>
+
+- **A 256-bit random key** encrypts every bundle and is never used again. It does not
+  come from a password, so there is nothing weak to guess.
+- **Only the key is split.** With fewer Shares than needed, every possible key is
+  equally likely.
+- **No RSA or elliptic curves,** which a large quantum computer could break. No
+  practical quantum attack on AES-256 is known.
+
 VaultShare uses no cryptographic algorithms of its own. AES-256-GCM encryption and
 SHA-384 hashing come from the Go standard library, and Shamir's Secret Sharing comes
 unmodified from HashiCorp Vault. There are no accounts, network access or telemetry.

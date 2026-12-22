@@ -3,38 +3,15 @@
 <html lang="en">
 <meta charset="utf-8">
 <title>How VaultShare works</title>
+<link rel="stylesheet" href="diagram.css">
 <style>
-  :root { --bg:#f6f8fa; --card:#fff; --line:#d0d7de; --text:#1f2328; --muted:#59636e;
-          --secret:#9a6700; --secret-bg:#fff8e1; --lock:#0969da; --lock-bg:#e6f2ff;
-          --key:#1a7f37; --key-bg:#e6f8ea; --no:#cf222e; --no-bg:#ffebe9; }
-  html.dark { --bg:#0d1117; --card:#161b22; --line:#3d444d; --text:#f0f6fc; --muted:#a3adb8;
-          --secret:#e3b341; --secret-bg:#2b2410; --lock:#58a6ff; --lock-bg:#10243e;
-          --key:#56d364; --key-bg:#10291a; --no:#ff7b72; --no-bg:#341a1c; }
-  * { box-sizing:border-box; margin:0; }
-  body { width:1200px; height:714px; padding:32px 36px; background:var(--bg); color:var(--text);
-         font:18px/1.35 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif; }
-  h2 { font-size:25px; margin-bottom:16px; }
-  h2 span { color:var(--muted); font-weight:400; font-size:20px; margin-left:8px; }
-  svg { width:38px; height:38px; fill:none; stroke:currentColor; stroke-width:1.8;
-        stroke-linecap:round; stroke-linejoin:round; flex:none; }
-  b { display:block; font-size:20px; }
-  small { display:block; font-size:16px; color:var(--muted); }
-  .box { background:var(--card); border:2px solid var(--line); border-radius:14px; padding:14px 18px;
-         display:flex; align-items:center; gap:14px; }
-  .secret { color:var(--secret); background:var(--secret-bg); border-color:currentColor; }
-  .lock { color:var(--lock); background:var(--lock-bg); border-color:currentColor; }
-  .key { color:var(--key); background:var(--key-bg); border-color:currentColor; }
-  .no { color:var(--no); background:var(--no-bg); border-color:currentColor; }
-  .box b { color:var(--text); }
-  .arrow { color:var(--muted); justify-self:center; }
-  .arrow svg { width:44px; }
+  body { height:714px; }
   .create { display:grid; grid-template-columns:230px 60px 310px 60px 1fr; align-items:center; gap:0 8px; }
   .app { display:block; padding:20px; }
   .app ol { padding-left:22px; margin:10px 0; }
   .app li { margin:5px 0; }
   .out { display:grid; gap:10px; }
   .out .box { padding:10px 18px; }
-  hr { border:0; border-top:2px dashed var(--line); margin:28px 0 24px; }
   .recover .box { height:80px; }
   .recover { display:grid; grid-template-columns:1fr 26px 1fr 26px 1fr 60px 1.25fr; align-items:center; gap:14px 6px; }
   .plus { text-align:center; font-size:28px; color:var(--muted); }

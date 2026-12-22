@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!-- Source of security-light.png and security-dark.png. Render with "make diagram". -->
+<html lang="en">
+<meta charset="utf-8">
+<title>How VaultShare protects a secret</title>
+<link rel="stylesheet" href="diagram.css">
+<style>
+  body { height:714px; }
+  .flow { display:grid; grid-template-columns:250px 50px 1fr 50px 330px; align-items:center; gap:26px 8px; }
+  .flow .box { min-height:92px; }
+  .up { grid-column:2 / 4; justify-self:start; display:flex; align-items:center; gap:10px; color:var(--muted); margin:-10px 0 -10px 2px; font-size:16px; }
+  .up svg { transform:rotate(-45deg); width:44px; height:44px; }
+  .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .cards .box { display:block; padding:16px 18px; min-height:196px; }
+  .cards svg { color:var(--lock); margin-bottom:6px; }
+  .cards b { margin-bottom:5px; }
+</style>
+<svg style="display:none">
+  <symbol id="secret" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M7 10v4M5.3 11l3.4 2M8.7 11l-3.4 2M13 10v4M11.3 11l3.4 2M14.7 11l-3.4 2M17 15h2"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol>
+  <symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7 20 3M16.5 6.5l3 3"/></symbol>
+  <symbol id="no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 8.5 7 7M15.5 8.5l-7 7"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19M15 6l6 6-6 6"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9.5C7.5 20 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="offline" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4M9.5 7.5l5 5M14.5 7.5l-5 5"/></symbol>
+  <symbol id="dots" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.5 6h7M7.3 8.2l3.5 7.5M16.7 8.2l-3.5 7.5"/></symbol>
+</svg>
+
+<h2>Under the hood <span>Standard algorithms, a new random key for every bundle</span></h2>
+<div class="flow">
+  <div class="box secret"><svg><use href="#secret"/></svg><div><b>Your secret</b><small>padded to hide the length of passwords</small></div></div>
+  <div class="arrow"><svg><use href="#arrow"/></svg></div>
+  <div class="box"><svg><use href="#shield"/></svg><div><b>AES-256-GCM</b><small>encrypts, and detects any change</small></div></div>
+  <div class="arrow"><svg><use href="#arrow"/></svg></div>
+  <div class="box lock"><svg><use href="#lock"/></svg><div><b>Payload</b><small>ciphertext and a SHA-384 fingerprint of every Share</small></div></div>
+
+  <div class="up"><svg><use href="#arrow"/></svg>the key encrypts the secret</div>
+
+  <div class="box key" style="grid-column:1"><svg><use href="#key"/></svg><div><b>256-bit key</b><small>random, used once, never saved whole</small></div></div>
+  <div class="arrow"><svg><use href="#arrow"/></svg></div>
+  <div class="box"><svg><use href="#dots"/></svg><div><b>Shamir's Secret Sharing</b><small>splits the key, not the secret</small></div></div>
+  <div class="arrow"><svg><use href="#arrow"/></svg></div>
+  <div class="box key"><svg><use href="#key"/></svg><div><b>Shares</b><small>one for every holder</small></div></div>
+</div>
+<hr>
+<h2>What this gives you</h2>
+<div class="cards">
+  <div class="box"><svg><use href="#key"/></svg><b>No guessing</b><small>There are 2<sup>256</sup> possible keys. The key does not come from a password, so there is no weak one to guess.</small></div>
+  <div class="box"><svg><use href="#dots"/></svg><b>Too few reveal nothing</b><small>Fewer Shares than needed say nothing about the key, whatever the computing power.</small></div>
+  <div class="box"><svg><use href="#shield"/></svg><b>No silent changes</b><small>A damaged Payload is refused. A damaged or foreign Share is named.</small></div>
+  <div class="box"><svg><use href="#offline"/></svg><b>Nothing leaves</b><small>No accounts, no servers, no network code. It all happens on your computer.</small></div>
+</div>
+<script>if (location.hash === "#dark") document.documentElement.classList.add("dark")</script>
+</html>
