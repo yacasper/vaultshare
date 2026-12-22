@@ -56,6 +56,23 @@ func TestBinaryCannotConnect(t *testing.T) {
 	}
 }
 
+// Binary releases must carry the licenses of everything they include.
+func TestAllLicensesAreIncluded(t *testing.T) {
+	licenses, err := os.ReadFile(filepath.Join(root, "THIRD_PARTY_LICENSES.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Mousetrap is linked on Windows only, and the Shamir package is a copy.
+	modules := []string{"github.com/inconshreveable/mousetrap", "github.com/hashicorp/vault/shamir"}
+	modules = append(modules, strings.Fields(command(t, "go", "list", "-deps",
+		"-f", "{{with .Module}}{{if not .Main}}{{.Path}}{{end}}{{end}}", "./cmd/vaultshare"))...)
+	for _, module := range slices.Compact(slices.Sorted(slices.Values(modules))) {
+		if !strings.Contains(string(licenses), "\n"+module) {
+			t.Errorf("THIRD_PARTY_LICENSES.txt lacks %s", module)
+		}
+	}
+}
+
 // All project files are written in English.
 func TestFilesHaveNoCyrillic(t *testing.T) {
 	files := strings.Split(strings.TrimRight(

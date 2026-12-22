@@ -1,12 +1,14 @@
 # Security
 
-VaultShare has **not been independently reviewed**. Do not rely on it for real
-secrets yet.
+VaultShare is a personal project, shared as is. It uses standard algorithms from the
+Go standard library and HashiCorp Vault, and it is tested by its author. There has
+been no independent audit, and none is planned. The code and the tests are open.
 
 ## Reporting a vulnerability
 
-Please do not publish details in an issue. Open an issue that only asks for a
-private contact, and wait for a reply.
+Please do not publish details in an issue. Use
+[Report a vulnerability](https://github.com/yacasper/vaultshare/security/advisories/new)
+instead; only the maintainer can see such a report.
 
 ## What VaultShare protects against
 

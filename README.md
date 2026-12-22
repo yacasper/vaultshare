@@ -5,8 +5,18 @@ as a password manager's master password. It encrypts the secret and splits the
 encryption key into Shares for people you trust. Recovering the secret takes the
 encrypted file and a set number of Shares, for example any two of three.
 
-> **Under development.** The commands work, but there is no release yet and the
-> design has not been independently reviewed. Do not rely on it for real secrets.
+## Install
+
+The first release is being tested. Pre-releases are on the
+[releases page](https://github.com/yacasper/vaultshare/releases). To build from
+source, install Go 1.27 or later and run:
+
+```bash
+go install github.com/yacasper/vaultshare/cmd/vaultshare@latest
+```
+
+The [guide](GUIDE.md) explains installation and recovery step by step, without
+technical background.
 
 ## Usage
 
@@ -28,12 +38,22 @@ the exit codes.
 Store the Payload and the Shares separately. Anyone who has the Payload and enough
 Shares can recover the secret. If too few Shares remain, nobody can.
 
-## Design
+## Security
 
-- AES-256-GCM encryption with a random key for every bundle.
-- Shamir's Secret Sharing for the key.
-- No accounts, network access or telemetry.
-- A single binary for macOS, Linux and Windows.
+VaultShare uses no cryptographic algorithms of its own. AES-256-GCM encryption and
+SHA-384 hashing come from the Go standard library, and Shamir's Secret Sharing comes
+unmodified from HashiCorp Vault. There are no accounts, network access or telemetry.
+
+I checked the program myself: the format matches a second, separate implementation,
+altered and damaged files are tested, and the binary contains no network code. The
+code and the tests are open, so you can check everything yourself.
+
+This is a personal project. I made it for my own secrets and share it for free, as
+is. There has been no independent audit, and none is planned.
+
+As with any backup, do not rely on a single copy. Keep several copies of the Payload
+and run `vaultshare drill` from time to time. [SECURITY.md](SECURITY.md) lists what
+VaultShare does and does not protect against.
 
 ## Development
 
@@ -46,4 +66,5 @@ make -j check  # run tests, the linter and the vulnerability scan
 
 ## License
 
-[Apache License 2.0](LICENSE)
+[Apache License 2.0](LICENSE). Licenses of the included components are in
+[THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).

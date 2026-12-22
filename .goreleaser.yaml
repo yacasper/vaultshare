@@ -1,0 +1,63 @@
+version: 2
+
+before:
+  hooks:
+    - go mod verify
+
+# Windows is separate because it also gets a plain .exe.
+builds:
+  - &build
+    id: unix
+    main: ./cmd/vaultshare
+    env: [CGO_ENABLED=0]
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X github.com/yacasper/vaultshare/internal/cli.version=v{{ .Version }}"]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+  - <<: *build
+    id: windows
+    goos: [windows]
+
+archives:
+  - id: archive
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: "vaultshare_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    builds_info:
+      mtime: "{{ .CommitDate }}"
+    files:
+      - &file
+        src: GUIDE.md
+        info: { mtime: "{{ .CommitDate }}" }
+      - { <<: *file, src: LICENSE }
+      - { <<: *file, src: README.md }
+      - { <<: *file, src: SECURITY.md }
+      - { <<: *file, src: THIRD_PARTY_LICENSES.txt }
+  - id: exe
+    ids: [windows]
+    formats: [binary]
+    name_template: "vaultshare_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: checksums.txt
+
+sboms:
+  - artifacts: archive
+
+changelog:
+  sort: asc
+  filters:
+    exclude: ["^test:", "^ci:", "^docs:", "^chore:"]
+
+release:
+  prerelease: auto
+  header: |
+    New here? The [guide](https://github.com/yacasper/vaultshare/blob/{{ .Tag }}/GUIDE.md) explains installation and recovery step by step.
+
+    On Windows, download the `.exe` that ends in `windows_amd64.exe`.
+  footer: |
+    Every file was built by GitHub Actions. To verify a download, run
+    `gh attestation verify <file> --repo yacasper/vaultshare`.
