@@ -219,7 +219,7 @@ func TestFileSecret(t *testing.T) {
 	}
 
 	saved, taken := filepath.Join(dir, "saved"), filepath.Join(dir, "missing", "x")
-	chat([]string{"", taken, saved}, f.args("combine", 1, 2)...).check(t, ExitOK, "Secret saved to "+saved, "Error:")
+	chat([]string{taken, saved}, f.args("combine", 1, 2)...).check(t, ExitOK, "Secret saved to "+saved, "Error:")
 	if got, err := os.ReadFile(saved); err != nil || string(got) != data {
 		t.Errorf("saved %q, %v", got, err)
 	}
@@ -320,10 +320,75 @@ func TestInteractiveSplitFile(t *testing.T) {
 	if got, err := os.ReadFile(restored); err != nil || !bytes.Equal(got, data) {
 		t.Errorf("restored %q, %v", got, err)
 	}
+	// The original name is offered, and used if the answer is empty.
+	target := t.TempDir()
+	t.Chdir(target)
+	combine := []string{"combine", "-p", filepath.Join(out, "payload.vsb"), "-s", filepath.Join(out, "share-1.vss"), "-s", filepath.Join(out, "share-2.vss")}
+	chat([]string{""}, combine...).check(t, ExitOK, "Secret saved to my keys.bin", "Save it as [my keys.bin]: ")
+	if got, err := os.ReadFile(filepath.Join(target, "my keys.bin")); err != nil || !bytes.Equal(got, data) {
+		t.Errorf("restored %q, %v", got, err)
+	}
+	// An existing file is kept unless the user agrees.
+	chat([]string{"", "no", "other.bin"}, combine...).check(t, ExitOK, "Secret saved to other.bin", "my keys.bin exists. Replace it?")
+	script("", append(combine, "-o", "third")...).check(t, ExitOK, "Secret saved to third", "Original file name: my keys.bin")
 	// The end of input cancels both questions.
 	for _, answers := range [][]string{nil, {"2"}} {
 		chat(answers, "split").check(t, ExitCancelled, "", "cancelled")
 	}
+}
+
+// A bundle from somebody else must not choose where its file is saved.
+func TestHostileFileName(t *testing.T) {
+	b, err := recovery.Create(bundle.Content{Kind: bundle.KindFile, Name: "a:b\u202egnp.exe", Data: []byte("x")}, 2, 2, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	saved, err := recovery.Save(filepath.Join(t.TempDir(), "b"), b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(t.TempDir())
+	chat([]string{""}, "combine", "-p", saved.Payload, "-s", saved.Shares[0], "-s", saved.Shares[1]).
+		check(t, ExitOK, "Secret saved to a_b_gnp.exe", "[a_b_gnp.exe]")
+}
+
+func TestFileWithoutStoredName(t *testing.T) {
+	t.Chdir(t.TempDir())
+	const dir = "file-3-of-5/"
+	vectors := filepath.Join(repoRoot(t), "tests", "testdata", "v1")
+	args := []string{"combine", "-p", filepath.Join(vectors, dir, "payload.vsb")}
+	for _, share := range []string{"share-1.vss", "share-2.vss", "share-3.vss"} {
+		args = append(args, "-s", filepath.Join(vectors, dir, share))
+	}
+	chat([]string{"", "x.bin"}, args...).check(t, ExitOK, "Secret saved to x.bin", "without the original file name")
+}
+
+func TestCleanFileName(t *testing.T) {
+	for name, want := range map[string]string{
+		"keys.kdbx": "keys.kdbx", ".env": ".env", "\u043a\u043b\u044e\u0447.txt": "\u043a\u043b\u044e\u0447.txt",
+		"../../x": ".._.._x", `C:\x`: "C__x", "a\x1b[2J\n": "a_[2J_", "bad\xff.txt": "bad_.txt", " a. ": "a",
+		"..": "recovered-file", "": "recovered-file", strings.Repeat("n", 2000): "recovered-file",
+	} {
+		if got := cleanFileName(name); got != want {
+			t.Errorf("cleanFileName(%q) = %q, want %q", name, got, want)
+		}
+	}
+	want := "CON"
+	if runtime.GOOS == "windows" {
+		want = "_CON"
+	}
+	if got := cleanFileName("CON"); got != want {
+		t.Errorf("cleanFileName(CON) = %q, want %q", got, want)
+	}
+}
+
+func repoRoot(t *testing.T) string {
+	t.Helper()
+	_, file, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("no source path")
+	}
+	return filepath.Join(filepath.Dir(file), "..", "..")
 }
 
 func TestInteractiveSplitDefaults(t *testing.T) {
@@ -550,7 +615,7 @@ func TestMenu(t *testing.T) {
 	r := chat([]string{"9", "x", "5", f.shares[0], "", "3", f.dir, f.payload, f.shares[0], f.shares[1], "", "7"})
 	r.check(t, ExitOK, "Full check passed", "Please enter a number from 1 to 7")
 	r.check(t, ExitOK, "", "Return every Share to its place")
-	r.check(t, ExitOK, "Share index:     1", "6. Generate Random Secret  create a strong password\n  7. Exit\n")
+	r.check(t, ExitOK, "Share index:     1", "6. Generate Random Secret      create a strong password\n  7. Exit\n")
 	// The menu survives errors, and the end of input leaves it.
 	chat([]string{"5", "missing.vsb", ""}).check(t, ExitOK, "", "Error: ")
 	chat([]string{"4", f.payload}).check(t, ExitOK, "", "Error: cancelled")

@@ -22,7 +22,7 @@ var (
 
 func mustCreate(t *testing.T, n, k uint8) *Bundle {
 	t.Helper()
-	b, err := Create(bundle.KindText, secret, n, k, now)
+	b, err := Create(bundle.Content{Kind: bundle.KindText, Data: secret}, n, k, now)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -110,7 +110,7 @@ func TestSecretsOfDifferentKindsAndSizes(t *testing.T) {
 		{bundle.KindFile, make([]byte, 1015)},
 		{bundle.KindFile, bytes.Repeat([]byte{7}, bundle.MaxSecretSize)},
 	} {
-		b, err := Create(tt.kind, tt.data, 2, 2, now)
+		b, err := Create(bundle.Content{Kind: tt.kind, Data: tt.data}, 2, 2, now)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -121,14 +121,35 @@ func TestSecretsOfDifferentKindsAndSizes(t *testing.T) {
 	}
 }
 
+func TestFileNameSurvivesRefresh(t *testing.T) {
+	b, err := Create(bundle.Content{Kind: bundle.KindFile, Name: "keys.kdbx", Data: secret}, 2, 2, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	next, err := Refresh(b.Payload, pick(b, 1, 2), 3, 2, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := Restore(next.Payload, pick(next, 1, 3))
+	if err != nil || got.Name != "keys.kdbx" || got.Kind != bundle.KindFile || !bytes.Equal(got.Data, secret) {
+		t.Errorf("%+v, %v", got, err)
+	}
+	encoded, err := b.Payload.Encode()
+	if err != nil || bytes.Contains(encoded, []byte("kdbx")) {
+		t.Errorf("the Payload shows the file name, or %v", err)
+	}
+}
+
 func TestCreateRejectsInvalidInput(t *testing.T) {
 	for name, create := range map[string]func() (*Bundle, error){
-		"threshold one":    func() (*Bundle, error) { return Create(bundle.KindText, secret, 3, 1, now) },
-		"threshold high":   func() (*Bundle, error) { return Create(bundle.KindText, secret, 3, 4, now) },
-		"no shares":        func() (*Bundle, error) { return Create(bundle.KindText, secret, 0, 0, now) },
-		"empty secret":     func() (*Bundle, error) { return Create(bundle.KindText, nil, 3, 2, now) },
-		"unknown kind":     func() (*Bundle, error) { return Create(9, secret, 3, 2, now) },
-		"clock before1970": func() (*Bundle, error) { return Create(bundle.KindText, secret, 3, 2, time.Time{}) },
+		"threshold one":  func() (*Bundle, error) { return Create(bundle.Content{Kind: bundle.KindText, Data: secret}, 3, 1, now) },
+		"threshold high": func() (*Bundle, error) { return Create(bundle.Content{Kind: bundle.KindText, Data: secret}, 3, 4, now) },
+		"no shares":      func() (*Bundle, error) { return Create(bundle.Content{Kind: bundle.KindText, Data: secret}, 0, 0, now) },
+		"empty secret":   func() (*Bundle, error) { return Create(bundle.Content{Kind: bundle.KindText, Data: nil}, 3, 2, now) },
+		"unknown kind":   func() (*Bundle, error) { return Create(bundle.Content{Kind: 9, Data: secret}, 3, 2, now) },
+		"clock before1970": func() (*Bundle, error) {
+			return Create(bundle.Content{Kind: bundle.KindText, Data: secret}, 3, 2, time.Time{})
+		},
 	} {
 		if b, err := create(); !errors.Is(err, bundle.ErrInvalid) || b != nil {
 			t.Errorf("%s: %v, %v", name, b, err)
@@ -139,7 +160,7 @@ func TestCreateRejectsInvalidInput(t *testing.T) {
 // The caller keeps its secret; only internal copies are wiped.
 func TestCreateDoesNotChangeTheSecret(t *testing.T) {
 	data := bytes.Clone(secret)
-	if _, err := Create(bundle.KindText, data, 3, 2, now); err != nil {
+	if _, err := Create(bundle.Content{Kind: bundle.KindText, Data: data}, 3, 2, now); err != nil {
 		t.Fatal(err)
 	}
 	if !bytes.Equal(data, secret) {

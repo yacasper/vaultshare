@@ -35,10 +35,11 @@ func (b *hexBytes) UnmarshalText(text []byte) (err error) {
 // The vectors were produced by an independent Python implementation. They must
 // pass forever: a failure means that existing bundles can no longer be opened.
 func TestVectors(t *testing.T) {
-	for _, name := range []string{"text-2-of-3", "file-3-of-5"} {
+	for _, name := range []string{"text-2-of-3", "file-3-of-5", "named-file-2-of-2"} {
 		t.Run(name, func(t *testing.T) {
 			var want struct {
 				Kind        Kind     `json:"kind"`
+				Name        string   `json:"name"`
 				Secret      hexBytes `json:"secret_hex"`
 				Key         hexBytes `json:"key_hex"`
 				AAD         hexBytes `json:"aad_hex"`
@@ -91,11 +92,11 @@ func TestVectors(t *testing.T) {
 			if sum := sha512.Sum384(frame); !bytes.Equal(sum[:], want.FrameSHA384) {
 				t.Errorf("frame digest = %x", sum)
 			}
-			kind, secret, err := DecodeFrame(frame)
-			if err != nil || kind != want.Kind || !bytes.Equal(secret, want.Secret) {
-				t.Errorf("kind = %d, secret = %x, err = %v", kind, secret, err)
+			got, err := DecodeFrame(frame)
+			if err != nil || got.Kind != want.Kind || got.Name != want.Name || !bytes.Equal(got.Data, want.Secret) {
+				t.Errorf("content = %+v, err = %v", got, err)
 			}
-			encoded, err := EncodeFrame(want.Kind, want.Secret)
+			encoded, err := EncodeFrame(Content{want.Kind, want.Name, want.Secret})
 			if err != nil || !bytes.Equal(encoded, frame) {
 				t.Errorf("EncodeFrame differs from the vector: %v", err)
 			}

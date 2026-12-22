@@ -129,7 +129,7 @@ func TestVerifySavedComparesKeysOfAllGroups(t *testing.T) {
 // reseal encrypts the secret again after a test changed the digests.
 func reseal(t *testing.T, b *Bundle, key []byte) *Bundle {
 	t.Helper()
-	frame, err := bundle.EncodeFrame(bundle.KindText, secret)
+	frame, err := bundle.EncodeFrame(bundle.Content{Kind: bundle.KindText, Data: secret})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -242,10 +242,12 @@ func TestRestoreVectors(t *testing.T) {
 	t.Parallel()
 	const dir = "../../tests/testdata/v1"
 	for name, shares := range map[string][]string{
-		"text-2-of-3": {"share-3.vss", "share-1.vss"},
-		"file-3-of-5": {"share-2.vss", "share-5.vss", "share-4.vss"},
+		"text-2-of-3":       {"share-3.vss", "share-1.vss"},
+		"file-3-of-5":       {"share-2.vss", "share-5.vss", "share-4.vss"},
+		"named-file-2-of-2": {"share-2.vss", "share-1.vss"},
 	} {
 		var want struct {
+			Name   string `json:"name"`
 			Secret string `json:"secret_hex"`
 		}
 		data, err := os.ReadFile(filepath.Join(dir, name, "expected.json"))
@@ -259,7 +261,7 @@ func TestRestoreVectors(t *testing.T) {
 			shares[i] = filepath.Join(dir, name, share)
 		}
 		got, err := restoreFiles(filepath.Join(dir, name, "payload.vsb"), shares...)
-		if err != nil || hex.EncodeToString(got.Data) != want.Secret {
+		if err != nil || hex.EncodeToString(got.Data) != want.Secret || got.Name != want.Name {
 			t.Errorf("%s: %v, %v", name, got, err)
 		}
 	}

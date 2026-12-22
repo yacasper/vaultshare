@@ -76,7 +76,7 @@ func (e *env) menu() error {
 	for {
 		e.note("\nVAULTSHARE %s\nSecure Secret Recovery\n\nWhat would you like to do?\n", currentVersion())
 		for i, item := range items {
-			e.note("%s", strings.TrimRight(fmt.Sprintf("  %d. %-24s%s", i+1, item.title, item.about), " "))
+			e.note("%s", strings.TrimRight(fmt.Sprintf("  %d. %-28s%s", i+1, item.title, item.about), " "))
 		}
 		answer, err := e.ask("\nSelect option", "")
 		if errors.Is(err, errCancelled) {

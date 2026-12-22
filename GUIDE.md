@@ -37,7 +37,8 @@ Use a computer that you trust. Everything works without the internet.
 4. Drag the Payload file into the window and press Enter.
 5. Do the same with each Share.
 6. A text secret is shown after you type `yes`. Write it down, then press Enter to
-   hide it. If the secret is a file, type a name to save it under.
+   hide it. If the secret is a file, press Enter to save it in the current folder
+   under its original name, or type another name.
 7. Delete the copies you made in step 1.
 
 ## Install VaultShare
@@ -79,8 +80,8 @@ gh attestation verify <file> --repo yacasper/vaultshare
 ## Back up a secret
 
 1. Start VaultShare, type `1` (Create Recovery Bundle) and press Enter.
-2. Choose what to back up: text, such as a password, or a file of up
-   to 100 MiB. You can drag the file into the window. Its name is not stored, so write it down for the holders.
+2. Choose what to back up: text, such as a password, or a file of up to 100 MiB. You
+   can drag the file into the window. Its name is stored too, in encrypted form.
 3. Choose how many Shares to create, and how many are needed for recovery. Two of
    three suits most families. Make sure that you can lose one Share.
 4. Choose a folder for the files.

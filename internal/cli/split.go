@@ -2,6 +2,9 @@ package cli
 
 import (
 	"bytes"
+	"path/filepath"
+	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/spf13/cobra"
@@ -48,27 +51,26 @@ programs can see those.`,
 }
 
 func (e *env) split(s *scheme, file string, stdin bool) error {
-	var kind bundle.Kind
-	var secret []byte
+	var secret bundle.Content
 	var err error
 	if e.interactive && file == "" && !stdin {
 		// Read a file first, so that a wrong path is noticed at once.
-		if kind, secret, err = e.askSource(); err != nil {
+		if secret, err = e.askSource(); err != nil {
 			return err
 		}
 	}
-	defer func() { crypto.Wipe(secret) }()
+	defer func() { crypto.Wipe(secret.Data) }()
 	if err := e.complete(s); err != nil {
 		return err
 	}
-	if secret == nil {
-		if kind, secret, err = e.readSecret(file, stdin); err != nil {
+	if secret.Data == nil {
+		if secret, err = e.readSecret(file, stdin); err != nil {
 			return err
 		}
 	}
 
 	e.note("Encrypting and verifying...")
-	b, err := recovery.Create(kind, secret, s.shares, s.threshold, e.now())
+	b, err := recovery.Create(secret, s.shares, s.threshold, e.now())
 	if err != nil {
 		return err
 	}
@@ -76,17 +78,17 @@ func (e *env) split(s *scheme, file string, stdin bool) error {
 	return e.save(s.output, b)
 }
 
-// askSource asks what to back up. It returns the content of a file, or nil if
-// the secret is text that still has to be typed.
-func (e *env) askSource() (bundle.Kind, []byte, error) {
+// askSource asks what to back up. It returns a file, or nothing if the
+// secret is text that still has to be typed.
+func (e *env) askSource() (bundle.Content, error) {
 	e.note("What do you want to back up?\n  1. Text, such as a password\n  2. A file of up to %d MiB", bundle.MaxSecretSize>>20)
 	for {
 		answer, err := e.ask("Select option", "1")
 		if err != nil {
-			return 0, nil, err
+			return bundle.Content{}, err
 		}
 		if answer == "1" {
-			return bundle.KindText, nil, nil
+			return bundle.Content{}, nil
 		}
 		if answer == "2" {
 			break
@@ -96,46 +98,66 @@ func (e *env) askSource() (bundle.Kind, []byte, error) {
 	for {
 		path, err := e.askPath("File to back up (you can drag it here)", "")
 		if err != nil {
-			return 0, nil, err
+			return bundle.Content{}, err
 		}
 		if path == "" {
 			continue
 		}
-		kind, secret, err := e.readSecret(path, false)
+		secret, err := e.readSecret(path, false)
 		if err == nil {
-			return kind, secret, nil
+			return secret, nil
 		}
 		e.report(err)
 	}
 }
 
-func (e *env) readSecret(file string, stdin bool) (bundle.Kind, []byte, error) {
+func (e *env) readSecret(file string, stdin bool) (bundle.Content, error) {
 	switch {
 	case file != "":
 		secret, err := storage.ReadFile(file, bundle.MaxSecretSize)
 		if err == nil && len(secret) == 0 {
 			err = usageError("%s is empty", file)
 		}
-		return bundle.KindFile, secret, err
+		return bundle.Content{Kind: bundle.KindFile, Name: cleanFileName(filepath.Base(file)), Data: secret}, err
 	case stdin:
 		data, err := storage.ReadAll(e.in, bundle.MaxSecretSize)
 		if err != nil {
-			return 0, nil, err
+			return bundle.Content{}, err
 		}
 		secret := bytes.TrimSuffix(bytes.TrimSuffix(data, []byte("\n")), []byte("\r"))
 		if len(secret) == 0 || !utf8.Valid(secret) {
 			crypto.Wipe(data)
-			return 0, nil, usageError("standard input must hold non-empty UTF-8 text; use --file for other data")
+			return bundle.Content{}, usageError("standard input must hold non-empty UTF-8 text; use --file for other data")
 		}
-		return bundle.KindText, secret, nil
+		return bundle.Content{Kind: bundle.KindText, Data: secret}, nil
 	default:
 		secret, err := e.askPassword()
 		if err == nil && !utf8.Valid(secret) {
 			crypto.Wipe(secret)
 			err = usageError("the secret is not valid UTF-8 text; use --file instead")
 		}
-		return bundle.KindText, secret, err
+		return bundle.Content{Kind: bundle.KindText, Data: secret}, err
 	}
+}
+
+// cleanFileName makes a name safe to store, to show and to use on any system.
+// It is applied to stored names again, because somebody else may have made the
+// bundle: a name must not lead to another folder or disguise itself.
+func cleanFileName(name string) string {
+	name = strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) || unicode.Is(unicode.Bidi_Control, r) || strings.ContainsRune(`<>:"/\|?*`, r) {
+			return '_'
+		}
+		return r
+	}, strings.ToValidUTF8(name, "_"))
+	name = strings.TrimRight(strings.TrimSpace(name), " .")
+	switch {
+	case name == "" || len(name) >= bundle.MaxNameSize:
+		return "recovered-file"
+	case !filepath.IsLocal(name): // A device name on Windows, such as CON.
+		return "_" + name
+	}
+	return name
 }
 
 // save stores a new bundle and explains what to do with it.

@@ -1,0 +1,19 @@
+{
+  "format": "vaultshare-payload",
+  "version": 1,
+  "crypto_profile": "vs-pq-1",
+  "bundle_id": "bc63147d-2d0d-429f-855c-4cef63c38ba2",
+  "generation": 2,
+  "created_at": "2026-12-23T12:00:00Z",
+  "total_shares": 2,
+  "threshold": 2,
+  "payload_cipher": "AES-256-GCM",
+  "secret_sharing": "Shamir-GF256",
+  "hash": "SHA-384",
+  "share_digests": [
+    "1kWLimQJvgOVeNXiLRcYIKfnU3HZuBpET4APmG0sm1p-QZEV13KTUYJUYADDtxGF",
+    "TR4BI-CbFhm9uDGLHt3vvUMclJuT2ivFvSo5RCeDeapncEHgL5mHvLgW6GGm7OnA"
+  ],
+  "nonce": "9Zo02lI3i0LTYBDX",
+  "ciphertext": "_LZZhFaxUjbP2KUe2SgSVRILYDBOvLcrc88brQ5sycHeHlYA_igqbIAADe2N382YGIM_wZ9c4p9058eA8H8i4lCVUhpZnyrgqGt9mNCIIlEpRrgk2jkgewyou12KKd6vR2EjOXZg_Cu0hCUPqE9oUQPkW8qM8BaDJn95Ksyoy84b31ew4MJfdJc06UsBO1Mu0MRxKEMsGHSwbOoeGknnStweY17g-lfrRIfjjExxboPYk-ed7cWeGN2cdwA35Jh9YGDYtQtEyiVzaUSZKMIBDifX-6djzP8u5A9-qWEZcYvUCTDyaJJfViyvW-JfkiB3UPY21HNGTtIFmNP4QjM9yQJ21B6jkddLW3jIVyGD0vuu9HHaVfj8C7Pg8YSYlEDJWBlE0DSd8t1nO_Tf3hqA7HoMN9yERK9NcuTQMdq77IAwQ_3U7gh6DYB1uaK85u4wbxvvyIaCnMCoxFJuKtz24gMeNz4LYkdGzs5r7HCI4nyXjPTHwMkMZHdqoFm3vYoztVqtDsmXw2BjIIRbGgqSB4kWfz_10oakTy3X48CJuTEUEoYhkbzhKpXhUq03hogDfQZiF37rKzjO4KL0FKzfGxREoVkvvglq8UsCYCU2XrJ7xysTtOSVN8L8-Kwf-wuI6mDNWE_ekWE7ikywq5TK-klTt_DN1k2d9RB0IYxo0RxT9cBDw3sdJOXHuDOeuIz0hhMLMkmXcWfmN1dVmx8Al1nOuZnBtzXFCmPILrLjtFUNl0P50ydu3CzznEmxs0J2ZZVy2_GYx5aIQ7u3c-JnZsv9_9Hmaz_qYxR-O7Yh9OHyDHpUuG_KwWvoiV0Dxw9Upp76WO-xLE4kqjdfTf0fn5U8DDigbrMoeBmiqkUgByZ7XEWAspNCFn3Chl-dB_xaSh_MJBLmhNH2U4V1umfhqjVXWx9eYlwkq4EyMwgP9cfLDitPFA_JEZaoopH_veZdoR1y73khcXA7XUGyXnyyy-Gh6OMGiw7Rqfi28rBl04B9BggXUwj3XqcLEitwQ9iY3EVi3mFj-b5iIETYwY9UN8BZ9nxhgVy4_zRn1mDYCk_pCMLoLjT-Y2FIMRHxxFjIpyNTs0N27gxrL_p9hoP8ap3-M3zcfd5ljmOHIJ51nt9Td3OTWbrmkvqRjXI6JZ9rbRPsMBKCXtfu4K2WcJcecP7tH6Fn5PQS6RYGHmYRLe2U0_MJgXYawSLtx8XjBS2qjcXzQzmTn4o7DumMBTS1qP5nQfpqamICRG-i_RjaumuSgf689Q5OlBdl6svv053TA7T6mcnxQU-obVQoDDVLwsXq_zQYXfaWcG5qmfKmqIC7V4gSl82lqlb2vvVoJ7Kr7rTmI_TKGmV5Ww67hy_tx2XD_yC3s0x5VmGZ7hHj4xg"
+}

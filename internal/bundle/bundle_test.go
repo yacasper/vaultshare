@@ -36,7 +36,7 @@ func create(t *testing.T, secret []byte, n uint8) (Payload, []Share) {
 		shares = append(shares, share)
 		payload.ShareDigests = append(payload.ShareDigests, share.Digest())
 	}
-	frame, err := EncodeFrame(KindText, secret)
+	frame, err := EncodeFrame(Content{Kind: KindText, Data: secret})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,8 +66,8 @@ func open(p Payload, shares ...Share) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	_, secret, err := DecodeFrame(frame)
-	return secret, err
+	content, err := DecodeFrame(frame)
+	return content.Data, err
 }
 
 func TestFullCycle(t *testing.T) {

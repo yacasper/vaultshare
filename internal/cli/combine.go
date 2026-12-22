@@ -52,6 +52,9 @@ secret to a file, or --stdout to pass it to another program.`,
 			case stdout:
 				return e.pipe(secret)
 			case output != "":
+				if secret.Name != "" {
+					e.note("Original file name: %s", cleanFileName(secret.Name))
+				}
 				return e.saveSecret(output, secret.Data, force)
 			default:
 				return e.present(secret)
@@ -89,8 +92,15 @@ func (e *env) present(secret *recovery.Secret) error {
 		return nil
 	}
 	e.note("The secret is a file of %d bytes.", len(secret.Data))
+	name := ""
+	if secret.Name != "" {
+		name = cleanFileName(secret.Name)
+		e.note("Press Enter to save it in the current folder under its original name.")
+	} else {
+		e.note("The bundle was made without the original file name, so choose one yourself.")
+	}
 	for {
-		path, err := e.askPath("Save it as", "")
+		path, err := e.askPath("Save it as", name)
 		if err != nil {
 			return err
 		}

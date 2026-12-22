@@ -52,8 +52,7 @@ func WipeShares(shares []NamedShare) {
 
 // Secret is a recovered secret. Call Wipe when it is no longer needed.
 type Secret struct {
-	Kind  bundle.Kind
-	Data  []byte
+	bundle.Content
 	frame []byte // The memory behind Data.
 }
 
@@ -62,8 +61,8 @@ func (s *Secret) Wipe() { crypto.Wipe(s.frame) }
 
 // Create encrypts a secret under a new key and splits the key into the given
 // number of Shares.
-func Create(kind bundle.Kind, secret []byte, shares, threshold uint8, now time.Time) (*Bundle, error) {
-	return build(kind, secret, bundle.Meta{
+func Create(secret bundle.Content, shares, threshold uint8, now time.Time) (*Bundle, error) {
+	return build(secret, bundle.Meta{
 		BundleID:    uuid.NewV4(),
 		Generation:  1,
 		CreatedAt:   now.UTC().Truncate(time.Second),
@@ -74,11 +73,11 @@ func Create(kind bundle.Kind, secret []byte, shares, threshold uint8, now time.T
 
 // build is the only function that encrypts. Each call uses its own key, so a
 // key can never encrypt two Payloads.
-func build(kind bundle.Kind, secret []byte, meta bundle.Meta) (*Bundle, error) {
+func build(secret bundle.Content, meta bundle.Meta) (*Bundle, error) {
 	if err := meta.Validate(); err != nil {
 		return nil, err
 	}
-	frame, err := bundle.EncodeFrame(kind, secret)
+	frame, err := bundle.EncodeFrame(secret)
 	if err != nil {
 		return nil, err
 	}
@@ -167,12 +166,12 @@ func open(payload bundle.Payload, key []byte) (*Secret, error) {
 	if err != nil {
 		return nil, err
 	}
-	kind, data, err := bundle.DecodeFrame(frame)
+	content, err := bundle.DecodeFrame(frame)
 	if err != nil {
 		crypto.Wipe(frame)
 		return nil, err
 	}
-	return &Secret{Kind: kind, Data: data, frame: frame}, nil
+	return &Secret{Content: content, frame: frame}, nil
 }
 
 // Refresh creates the next generation of a bundle with a new key, Payload and
@@ -186,7 +185,7 @@ func Refresh(payload bundle.Payload, old []NamedShare, shares, threshold uint8, 
 		return nil, err
 	}
 	defer secret.Wipe()
-	return build(secret.Kind, secret.Data, bundle.Meta{
+	return build(secret.Content, bundle.Meta{
 		BundleID:    payload.BundleID,
 		Generation:  payload.Generation + 1,
 		CreatedAt:   now.UTC().Truncate(time.Second),

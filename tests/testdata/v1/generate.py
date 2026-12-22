@@ -68,7 +68,7 @@ def b64(data):
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
 
 
-def make(name, *, kind, secret, xs, threshold, generation, created_at, unix):
+def make(name, *, kind, secret, xs, threshold, generation, created_at, unix, filename=None):
     total = len(xs)
     key = fixed(f"{name}/key", 32)
     nonce = fixed(f"{name}/nonce", 12)
@@ -88,7 +88,11 @@ def make(name, *, kind, secret, xs, threshold, generation, created_at, unix):
         + string("AES-256-GCM") + string("Shamir-GF256") + string("SHA-384")
         + b"".join(digests)
     )
-    frame = bytes([kind]) + u64(len(secret)) + secret
+    if filename is None:
+        frame = bytes([kind]) + u64(len(secret)) + secret
+    else:  # A file with a name is stored as kind 3.
+        content = struct.pack(">H", len(filename.encode())) + filename.encode() + secret
+        frame = bytes([3]) + u64(len(content)) + content
     frame += bytes(-len(frame) % 1024)
     ciphertext = AESGCM(key).encrypt(nonce, frame, aad)
 
@@ -124,12 +128,15 @@ def make(name, *, kind, secret, xs, threshold, generation, created_at, unix):
         "frame_sha384": hashlib.sha384(frame).hexdigest(),
     }
 
+    if filename is not None:
+        expected["name"] = filename
+
     out = HERE / name
     out.mkdir(exist_ok=True)
     files = {"payload.vsb": payload, "expected.json": expected}
     files |= {f"share-{i}.vss": s for i, s in enumerate(shares, 1)}
-    for filename, content in files.items():
-        (out / filename).write_text(json.dumps(content, indent=2) + "\n", newline="\n")
+    for path, content in files.items():
+        (out / path).write_text(json.dumps(content, indent=2) + "\n", newline="\n")
 
 
 make(
@@ -139,4 +146,8 @@ make(
 make(
     "file-3-of-5", kind=2, secret=fixed("file-3-of-5/secret", 1016), xs=[200, 3, 128, 64, 90],
     threshold=3, generation=4294967295, created_at="9999-12-31T23:59:59Z", unix=253402300799,
+)
+make(
+    "named-file-2-of-2", kind=2, filename="keys \u2713.kdbx", secret=fixed("named-file-2-of-2/secret", 1000),
+    xs=[17, 42], threshold=2, generation=2, created_at="2026-12-23T12:00:00Z", unix=1798027200,
 )
