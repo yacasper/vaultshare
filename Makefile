@@ -28,7 +28,9 @@ fuzz/%:
 	go test -run '^$$' -fuzz '^Fuzz$(notdir $*)$$' -fuzztime $(FUZZTIME) -parallel 2 ./internal/$(patsubst %/,%,$(dir $*))
 
 lint:
-	go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0 run
+	GOBIN=$(CURDIR)/bin go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
+	bin/golangci-lint run
+	GOOS=windows bin/golangci-lint run
 
 vuln:
 	go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...

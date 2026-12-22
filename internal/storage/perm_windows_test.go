@@ -24,18 +24,23 @@ func checkPrivate(t *testing.T, path string, _ bool) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if acl == nil || acl.AceCount != 1 {
-		t.Fatalf("%s must have exactly one access entry: %s", path, sd)
-	}
-	var ace *windows.ACCESS_ALLOWED_ACE
-	if err := windows.GetAce(acl, 0, &ace); err != nil {
-		t.Fatal(err)
+	// A missing list grants access to everyone. Windows may split one entry of a
+	// directory into two: for the directory itself and for its future content.
+	if acl == nil || acl.AceCount == 0 {
+		t.Fatalf("%s has no access entries: %s", path, sd)
 	}
 	user, err := windows.GetCurrentProcessToken().GetTokenUser()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if sid := (*windows.SID)(unsafe.Pointer(&ace.SidStart)); !sid.Equals(user.User.Sid) {
-		t.Errorf("%s is accessible to %s: %s", path, sid, sd)
+	for i := range uint32(acl.AceCount) {
+		var ace *windows.ACCESS_ALLOWED_ACE
+		if err := windows.GetAce(acl, i, &ace); err != nil {
+			t.Fatal(err)
+		}
+		sid := (*windows.SID)(unsafe.Pointer(&ace.SidStart)) //nolint:gosec // The documented way to read the SID of an entry.
+		if !sid.Equals(user.User.Sid) {
+			t.Errorf("%s is accessible to %s: %s", path, sid, sd)
+		}
 	}
 }

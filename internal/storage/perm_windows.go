@@ -49,7 +49,7 @@ func supportsACL(path string) (bool, error) {
 		return false, err
 	}
 	volume := make([]uint16, windows.MAX_LONG_PATH)
-	if err := windows.GetVolumePathName(name, &volume[0], uint32(len(volume))); err != nil {
+	if err := windows.GetVolumePathName(name, &volume[0], windows.MAX_LONG_PATH); err != nil {
 		return false, fmt.Errorf("find volume of %s: %w", path, err)
 	}
 	var flags uint32
