@@ -1,0 +1,20 @@
+# Local git hooks
+.githooks/
+
+# Internal development documentation
+/VaultShare_Technical_Specification.md
+/docs/
+
+# Build and test output
+/bin/
+/dist/
+/vaultshare
+/vaultshare.exe
+*.test
+*.out
+
+# Recovery bundles must never be committed by accident
+*.vsb
+*.vss
+/vaultshare-output/
+!/tests/testdata/**

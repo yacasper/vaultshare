@@ -1,0 +1,54 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - bidichk
+    - depguard
+    - errorlint
+    - gosec
+    - misspell
+    - modernize
+    - nolintlint
+    - revive
+    - unconvert
+    - unparam
+    - usetesting
+  settings:
+    depguard:
+      rules:
+        offline:
+          files:
+            - $all
+          deny:
+            - pkg: net
+              desc: VaultShare never accesses the network
+            - pkg: math/rand
+              desc: use crypto/rand
+        core-without-cli:
+          files:
+            - "**/internal/**"
+            - "!**/internal/cli/**"
+          deny:
+            - pkg: github.com/spf13/cobra
+              desc: the core must not depend on the CLI
+            - pkg: github.com/yacasper/vaultshare/internal/cli
+              desc: the core must not depend on the CLI
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+  exclusions:
+    rules:
+      # Tests run fixed commands and read files from the repository.
+      - path: _test\.go
+        linters: [gosec]
+        text: "G204|G304|G702|G703"
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/yacasper/vaultshare
