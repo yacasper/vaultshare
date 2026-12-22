@@ -34,10 +34,19 @@ linters:
               desc: the core must not depend on the CLI
             - pkg: github.com/yacasper/vaultshare/internal/cli
               desc: the core must not depend on the CLI
+        shamir-wrapper:
+          files:
+            - $all
+            - "!**/internal/shamir/**"
+          deny:
+            - pkg: github.com/yacasper/vaultshare/internal/shamir/vault
+              desc: use internal/shamir, which adds the missing checks
     nolintlint:
       require-explanation: true
       require-specific: true
   exclusions:
+    paths:
+      - internal/shamir/vault # Unmodified upstream code.
     rules:
       # Tests run fixed commands and read files from the repository.
       - path: _test\.go
@@ -45,6 +54,9 @@ linters:
         text: "G204|G304|G702|G703"
 
 formatters:
+  exclusions:
+    paths:
+      - internal/shamir/vault
   enable:
     - gofumpt
     - goimports

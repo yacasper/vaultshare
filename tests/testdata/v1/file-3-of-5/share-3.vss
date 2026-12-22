@@ -1,0 +1,13 @@
+{
+  "format": "vaultshare-share",
+  "version": 1,
+  "crypto_profile": "vs-pq-1",
+  "bundle_id": "22fd288e-a073-4892-9267-31a091eedc36",
+  "generation": 4294967295,
+  "created_at": "9999-12-31T23:59:59Z",
+  "share_index": 3,
+  "total_shares": 5,
+  "threshold": 3,
+  "secret_sharing": "Shamir-GF256",
+  "share_data": "L6jv5BLkopVB20aFSHFAW7LwEXnimoSL5PCbfDxzXyOA"
+}
