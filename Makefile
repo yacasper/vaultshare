@@ -42,8 +42,8 @@ check: test vet-windows lint vuln
 CHROME ?= /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
 .PHONY: diagram
 diagram:
-	for item in how-it-works.html:714 security.html:714 guide.html,recover:315 guide.html,recover-cards:427 guide.html,hand-out-together:730 \
-		guide.html,hand-out-apart:695 guide.html,maintain:478 guide.html,refresh:384; do \
+	for item in how-it-works.html:714 security.html:714 guide.html,recover:315 guide.html,recover-cards:427 guide.html,hand-out-together:684 \
+		guide.html,hand-out-apart:649 guide.html,maintain:478 guide.html,refresh:384; do \
 	for theme in light dark; do \
 		page=$${item%%:*}; file=$${page%%,*}; section=$${page#"$$file"}; section=$${section#,}; name=$${file%.html}; \
 		"$(CHROME)" --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,$${item##*:} \
