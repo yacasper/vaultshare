@@ -101,8 +101,13 @@ brew install yacasper/tap/vaultshare
 2. Copy it to the Mac and double-click it to unpack it.
 3. Open the **Terminal** app, drag the unpacked file `vaultshare` into its window and press
    Enter.
-4. If macOS blocks the program, do not move it to the Trash. Open **System Settings → Privacy
-   & Security**, click **Open Anyway**, and repeat step 3.
+4. The first time, macOS says **"vaultshare" Not Opened**, because the program has no paid
+   signature. Allow it once:
+   1. Click **Done**, not **Move to Bin** (or **Move to Trash**).
+   2. Open **System Settings → Privacy & Security** and scroll down to **Security**.
+   3. Next to *"vaultshare" was blocked*, click **Open Anyway**.
+   4. Click **Open Anyway** again and enter the password of an administrator of this Mac.
+   5. If the menu does not appear, repeat step 3.
 
 <details>
 <summary>Linux without Homebrew, ARM processors, and how to check a download</summary>
