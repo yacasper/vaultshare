@@ -60,12 +60,12 @@ signal.alarm(100)
 
 code, out, echo = session(
     ["split"],
-    [("option [1]", "\r"), ("shares [3]", "\r"), ("threshold [2]", "\r"), ("output]", "\r"), ("[yes]: ", "no\r"),
+    [("option: ", "1"), ("shares [3]", "\r"), ("threshold [2]", "\r"), ("output]", "\r"), ("[yes]: ", "no\r"),
      ("hidden): ", SECRET + "\r"), ("Confirm secret: ", SECRET + "\r")],
 )
 check("typed secret is not echoed", code == 0, SECRET not in out, echo)
 
-code, out, echo = session(["split", "-o", "x", "-n", "3", "-k", "2"], [("option [1]", "\r"), ("[yes]: ", "\r"), ("hidden): ", "abc\x03")])
+code, out, echo = session(["split", "-o", "x", "-n", "3", "-k", "2"], [("option: ", "1"), ("[yes]: ", "\r"), ("hidden): ", "abc\x03")])
 check("Ctrl+C at the password", code == 9, "Cancelled." in out, echo,
       not os.path.exists(os.path.join(WORK_DIR, "x")))
 
@@ -83,9 +83,16 @@ code, out, echo = session([*combine, "-s", share2], [("[no]: ", "yes\r"), ("hide
 check("Ctrl+C hides the secret", code == 9, echo, -1 < out.find(SECRET) < out.rfind(HIDE))
 
 code, out, echo = session(
-    [], [("Select option: ", "3\r"), ("Payload file", payload + "\r"), ("Share 1", share1 + "\r"),
-         ("Share 2", share2 + "\r"), ("Full check passed", ""), ("main menu. ", "\r"), ("Select option: ", "7\r")])
-check("menu", code == 0, echo, out.count(CLEAR) == 2, out.find(CLEAR) < out.find("VAULTSHARE"))
+    [], [("Select option: ", "90x\r\x1b[3~\x1b[A3"), ("Payload file", payload + "\r"), ("Share 1", share1 + "\r"),
+         ("Share 2", share2 + "\r"), ("Full check passed", ""), ("main menu. ", "\r"), ("Select option: ", "7")])
+check("menu reacts to valid keys only", code == 0, echo, out.count(CLEAR) == 3, out.find(CLEAR) < out.find("VAULTSHARE"),
+      out.count("VAULTSHARE") == 2, "Select option: 3\r\n" in out)
+
+code, out, echo = session([], [("Select option: ", "\x03")])
+check("Ctrl+C in the menu", code == 9, "Cancelled." in out, echo)
+
+code, out, echo = session([], [("Select option: ", "\x04")])
+check("Ctrl+D in the menu", code == 0, echo)
 
 work = os.path.basename(bundle)
 code, out, echo = session(

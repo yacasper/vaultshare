@@ -34,14 +34,10 @@ func (k keyboard) Read(p []byte) (int, error) {
 
 // readPath reads a line from the terminal and completes paths with Tab.
 func readPath(prompt string, interrupt func()) (string, error) {
-	fd := int(os.Stdin.Fd())
-	state, err := term.MakeRaw(fd)
+	restore, err := rawInput()
 	if err != nil {
 		return "", err
 	}
-	restore := func() { _ = term.Restore(fd, state) }
-	terminalCleanup.Store(&restore)
-	defer terminalCleanup.Store(nil)
 	defer restore()
 
 	t := term.NewTerminal(keyboard{os.Stdin, os.Stderr, interrupt}, prompt)

@@ -286,7 +286,7 @@ func TestInteractiveSplit(t *testing.T) {
 	if strings.Contains(r.stdout+r.stderr, secret) {
 		t.Error("the secret was printed")
 	}
-	for _, want := range []string{"Enter a number from 2 to 255", "Enter a number from 2 to 5", "file already exists", "secret is empty", "Please enter 1 or 2"} {
+	for _, want := range []string{"Enter a number from 2 to 255", "Enter a number from 2 to 5", "file already exists", "secret is empty", "Please enter a number from 1 to 2"} {
 		if !strings.Contains(r.stderr, want) {
 			t.Errorf("stderr lacks %q:\n%s", want, r.stderr)
 		}
@@ -418,7 +418,7 @@ func TestSplitForHolders(t *testing.T) {
 		t.Errorf("err = %v", err)
 	}
 	// A given flag is not asked for again.
-	chat([]string{"", "", "", filepath.Join(t.TempDir(), "x"), secret, secret}, "split", "--usb=false").check(t, ExitOK, "share-3.vss", "")
+	chat([]string{"1", "", "", filepath.Join(t.TempDir(), "x"), secret, secret}, "split", "--usb=false").check(t, ExitOK, "share-3.vss", "")
 }
 
 func TestHolderNote(t *testing.T) {
@@ -438,12 +438,12 @@ func TestHolderNote(t *testing.T) {
 
 func TestInteractiveSplitDefaults(t *testing.T) {
 	t.Chdir(t.TempDir())
-	chat([]string{"", "", "", "", "", secret, secret}, "split").check(t, ExitOK, "Threshold: 2 of 3", "every holder? (yes/no) [yes]: ")
+	chat([]string{"1", "", "", "", "", secret, secret}, "split").check(t, ExitOK, "Threshold: 2 of 3", "every holder? (yes/no) [yes]: ")
 	if _, err := os.Stat("vaultshare-output/usb-3/share-3.vss"); err != nil {
 		t.Error(err)
 	}
 	// The default threshold must fit a smaller number of Shares.
-	chat([]string{"", "2", "", "two", "", secret, secret}, "split").check(t, ExitOK, "all 2 Shares are needed", "")
+	chat([]string{"1", "2", "", "two", "", secret, secret}, "split").check(t, ExitOK, "all 2 Shares are needed", "")
 }
 
 func TestInteractiveCombine(t *testing.T) {
@@ -624,7 +624,7 @@ func TestMenuClearsScreen(t *testing.T) {
 		args      []string
 		want      int
 	}{
-		"menu":           {true, nil, 2},
+		"menu":           {true, nil, 3},
 		"plain terminal": {false, nil, 0},
 		"command":        {true, []string{"version"}, 0},
 	} {
@@ -641,12 +641,14 @@ func TestMenuClearsScreen(t *testing.T) {
 			if tt.want == 0 {
 				return
 			}
-			// The screen is cleared at the start and after the result was read,
-			// but not after a wrong choice, which would hide the message.
+			// The screen is cleared at the start, after a choice, and after the
+			// result was read.
 			parts := strings.Split(errOut.String(), clearScreen)
 			if parts[0] != "" || !strings.Contains(parts[1], "Please enter a number") ||
-				!strings.HasSuffix(parts[1], "Press Enter to return to the main menu. ") ||
-				!strings.HasPrefix(parts[2], "\nVAULTSHARE") {
+				strings.Count(parts[1], "VAULTSHARE") != 1 ||
+				!strings.HasPrefix(parts[2], "\nInspect File\n") ||
+				!strings.HasSuffix(parts[2], "Press Enter to return to the main menu. ") ||
+				!strings.HasPrefix(parts[3], "\nVAULTSHARE") {
 				t.Errorf("cleared at the wrong time: %q", parts)
 			}
 		})

@@ -45,7 +45,7 @@ anyway: VaultShare tells you after you give it the Payload.
    someone could collect them.
 2. [Install VaultShare](#-install-vaultshare) and start it.
 3. Copy one Payload and the Shares to a folder on the computer.
-4. Type `2` (Recover Secret) and press Enter.
+4. Press `2` (Recover Secret).
 5. Drag the Payload into the window and press Enter. Do the same with each Share.
 6. Get the secret:
    - **A text** is shown after you type `yes`. Write it down, then press Enter to hide it.
@@ -86,7 +86,7 @@ brew install yacasper/tap/vaultshare
 
 ## 🔐 Back up a secret
 
-Start VaultShare, type `1` (Create Recovery Bundle) and answer the questions:
+Start VaultShare, press `1` (Create Recovery Bundle) and answer the questions:
 
 | Question | Answer |
 |---|---|

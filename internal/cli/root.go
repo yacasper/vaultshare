@@ -79,24 +79,22 @@ func (e *env) menu() error {
 			e.note("%s", strings.TrimRight(fmt.Sprintf("  %d. %-28s%s", i+1, item.title, item.about), " "))
 		}
 		e.note("\nVersion %s", strings.TrimPrefix(currentVersion(), "v"))
-		answer, err := e.ask("\nSelect option", "")
+		e.note("")
+		choice, err := e.choose(len(items))
 		if errors.Is(err, errCancelled) {
 			return nil
 		}
 		if err != nil {
 			return err
 		}
-		if len(answer) != 1 || answer[0] < '1' || int(answer[0]-'0') > len(items) {
-			e.note("Please enter a number from 1 to %d.", len(items))
-			continue
-		}
-		command := items[answer[0]-'1'].command
-		if command == "" {
+		item := items[choice-1]
+		if item.command == "" {
 			return nil
 		}
-		e.note("")
+		e.clear()
+		e.note("\n%s\n", item.title)
 		// Errors are reported by run; the menu simply continues.
-		e.run([]string{command})
+		e.run([]string{item.command})
 		// The menu would push a long result off the screen.
 		_, _ = fmt.Fprint(e.errOut, "\nPress Enter to return to the main menu. ")
 		_, err = e.readLine()

@@ -64,7 +64,7 @@ stay as they are: a new version opens the files of older releases.
 
 ## 🚀 Usage
 
-Start `vaultshare` and choose what to do:
+Start `vaultshare` and press the number of what you want to do:
 
 ```text
   1. Create Recovery Bundle      encrypt a secret and split the key

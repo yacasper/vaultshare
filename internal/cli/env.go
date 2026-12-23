@@ -33,6 +33,7 @@ type env struct {
 	altScreen    bool // The terminal can hide text again after showing it.
 	readPassword func() ([]byte, error)
 	readPath     func(prompt string) (string, error) // Line editor; nil if there is none.
+	readKey      func(n int) (int, error)            // Reads one key from 1 to n; nil if impossible.
 	now          func() time.Time
 }
 
@@ -88,6 +89,7 @@ func Run(args []string) int {
 	e.altScreen = e.interactive && os.Getenv("TERM") != "dumb" && enableEscapes(os.Stderr)
 	if e.altScreen {
 		e.readPath = func(prompt string) (string, error) { return readPath(prompt, interrupt) }
+		e.readKey = func(n int) (int, error) { return readKey(n, interrupt) }
 	}
 	return e.run(args)
 }
