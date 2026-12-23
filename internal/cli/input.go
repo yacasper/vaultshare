@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -70,7 +71,7 @@ func (e *env) loadPayload(s sources) (bundle.Payload, *recovery.Folder, error) {
 		return bundle.Payload{}, nil, usageError("use --folder or --payload")
 	}
 	for {
-		path, err := e.askPath("Folder with the files, or Payload file (.vsb)", "")
+		path, err := e.askFile("Folder with the files, Payload file (.vsb) or QR code text")
 		if err != nil {
 			return bundle.Payload{}, nil, err
 		}
@@ -79,9 +80,14 @@ func (e *env) loadPayload(s sources) (bundle.Payload, *recovery.Folder, error) {
 		}
 		var payload bundle.Payload
 		var found *recovery.Folder
-		if isFolder(path) {
+		switch {
+		case isPasted(path):
+			if payload, err = bundle.ParsePayload([]byte(path)); err != nil {
+				err = fmt.Errorf("%s: %w", pastedName, err)
+			}
+		case isFolder(path):
 			payload, found, err = e.searchPayload(path)
-		} else {
+		default:
 			payload, err = recovery.LoadPayload(path)
 		}
 		if err == nil {
@@ -89,6 +95,45 @@ func (e *env) loadPayload(s sources) (bundle.Payload, *recovery.Folder, error) {
 		}
 		e.report(err)
 	}
+}
+
+// pastedName stands for the path in messages about pasted text.
+const pastedName = "pasted text"
+
+// isPasted recognizes the text of a QR code, which is the content of a file.
+func isPasted(answer string) bool {
+	return answer == "{" || strings.HasPrefix(answer, `{"`)
+}
+
+// askFile asks for a path, but also accepts the content of a bundle file. The
+// text may arrive on several lines; an empty line ends it.
+func (e *env) askFile(question string) (string, error) {
+	answer, err := e.askPath(question, "")
+	if err != nil || !isPasted(answer) {
+		return answer, err
+	}
+	for len(answer) < bundle.MaxShareFileSize && !json.Valid([]byte(answer)) {
+		line, err := e.askLine("Rest of the text, or Enter to stop", "")
+		if err != nil {
+			return "", err
+		}
+		if line == "" {
+			break
+		}
+		answer += line
+	}
+	return answer, nil
+}
+
+func loadShare(answer string) ([]recovery.NamedShare, error) {
+	if !isPasted(answer) {
+		return recovery.LoadShares([]string{answer})
+	}
+	share, err := bundle.ParseShare([]byte(answer))
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", pastedName, err)
+	}
+	return []recovery.NamedShare{{Name: pastedName, Share: share}}, nil
 }
 
 func isFolder(path string) bool {
@@ -150,7 +195,7 @@ func (e *env) askShares(payload bundle.Payload, shares []recovery.NamedShare, pa
 		e.note("Press Enter without a path if you have no more Shares.")
 	}
 	for len(shares) < need {
-		path, err := e.askPath(fmt.Sprintf("Share %d of %d (.vss file or folder)", len(shares)+1, need), "")
+		path, err := e.askFile(fmt.Sprintf("Share %d of %d (.vss file, folder or QR code text)", len(shares)+1, need))
 		if err != nil {
 			return nil, err
 		}
@@ -169,7 +214,7 @@ func (e *env) askShares(payload bundle.Payload, shares []recovery.NamedShare, pa
 			shares = e.addFound(payload, shares, found)
 			continue
 		}
-		added, err := recovery.LoadShares([]string{path})
+		added, err := loadShare(path)
 		if err != nil {
 			e.report(err)
 			continue
@@ -192,6 +237,7 @@ type scheme struct {
 	shares, threshold uint8
 	output            string
 	usb               bool // Prepare a folder for every holder.
+	cards             bool // Add pages with QR codes.
 	flags             *pflag.FlagSet
 }
 
@@ -201,6 +247,7 @@ func (s *scheme) register(flags *pflag.FlagSet, shares, threshold uint8, output 
 	flags.Uint8VarP(&s.threshold, "threshold", "k", threshold, "Shares needed for recovery")
 	flags.StringVarP(&s.output, "output", "o", output, "directory for the new bundle")
 	flags.BoolVar(&s.usb, "usb", false, "prepare a folder for the USB drive of every holder")
+	flags.BoolVar(&s.cards, "cards", false, "add pages with QR codes to print")
 }
 
 // complete asks for everything that was not given as a flag.
@@ -227,7 +274,13 @@ func (e *env) complete(s *scheme) error {
 	}
 	if e.interactive && !s.flags.Changed("usb") {
 		var err error
-		s.usb, err = e.confirm("Prepare a folder for the USB drive of every holder?", "yes")
+		if s.usb, err = e.confirm("Prepare a folder for the USB drive of every holder?", "yes"); err != nil {
+			return err
+		}
+	}
+	if e.interactive && !s.flags.Changed("cards") {
+		var err error
+		s.cards, err = e.confirm("Add cards with QR codes to print, in case a drive fails?", "yes")
 		return err
 	}
 	return nil

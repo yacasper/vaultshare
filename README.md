@@ -87,6 +87,9 @@ vaultshare-output/
   usb-3/  payload.vsb  share-3.vss  README.txt   for the third holder
 ```
 
+It can also add **cards with QR codes to print**, because paper outlives USB drives. For a
+password or another short text, the cards alone are enough to recover the secret.
+
 **The [guide](GUIDE.md) explains every step with pictures:** how to create a backup, hand
 out the files, recover the secret and keep the backup working. It needs no technical
 background, so you can also give it to the holders.
@@ -97,7 +100,7 @@ Every menu item is also a command:
 
 | Command | What it does |
 |---|---|
-| `vaultshare split` | Encrypt a secret and create the Shares. `--usb` prepares the folders |
+| `vaultshare split` | Encrypt a secret and create the Shares. `--usb` prepares the folders, `--cards` adds pages with QR codes to print |
 | `vaultshare combine` | Recover the secret. `--folder` finds the files in a folder |
 | `vaultshare verify` | Check files without showing the secret |
 | `vaultshare drill` | Practice a recovery step by step, without showing the secret |

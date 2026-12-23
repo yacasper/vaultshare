@@ -25,6 +25,13 @@ linters:
               desc: VaultShare never accesses the network
             - pkg: math/rand
               desc: use crypto/rand
+        test-decoder:
+          files:
+            - $all
+            - "!$test"
+          deny:
+            - pkg: github.com/makiuchi-d/gozxing
+              desc: only tests read QR codes
         core-without-cli:
           files:
             - "**/internal/**"

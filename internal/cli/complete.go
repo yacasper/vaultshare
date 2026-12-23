@@ -58,10 +58,23 @@ func readPath(prompt string, interrupt func()) (string, error) {
 		return completed, len(completed), true
 	}
 	line, err := t.ReadLine()
+	if err == nil && isPasted(line) {
+		hidePasted(len(prompt) + len(line))
+		_, _ = fmt.Fprintf(os.Stderr, "%s(%s)\r\n", prompt, pastedName)
+	}
 	if errors.Is(err, io.EOF) {
 		err = errCancelled
 	}
 	return line, err
+}
+
+// hidePasted erases the last input from the screen, because it may be a Share.
+func hidePasted(length int) {
+	width, _, err := term.GetSize(int(os.Stderr.Fd()))
+	if err != nil || width <= 0 {
+		width = 80 // The line editor assumes this too.
+	}
+	_, _ = fmt.Fprintf(os.Stderr, "\x1b[%dA\r\x1b[J", length/width+1)
 }
 
 // completePath extends a partly typed path as far as it is unambiguous. It also

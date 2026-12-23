@@ -56,6 +56,21 @@ anyway: VaultShare tells you after you give it the Payload.
 Instead of a drive, you can drag in a single file or a folder with all files. VaultShare
 looks in the folder and in the folders directly inside it, but no deeper.
 
+### 🖨️ Recover from printed cards
+
+If a drive no longer works, use the QR codes on the card. Choose Recover Secret as above, then
+scan the **Payload** code of one card, paste its text into VaultShare and press Enter. Do the
+same with the **Your Share** code of each card. You can mix cards and drives.
+
+- **With a USB QR scanner:** it types the text into VaultShare by itself. This is the safest way.
+- **With a phone:** turn on airplane mode, scan the code and **copy** the text. Never tap
+  *Search* or *Open*: that sends the text to the internet. Move the text to the computer by
+  cable, then delete it from the phone. Do not scan all cards with the same phone.
+- **Without a scanner:** the text of the Share is printed next to its code, so you can type it.
+
+If the card says that the Payload is not on it, you also need the file `payload.vsb` or the
+card with the Payload.
+
 ## 📦 Install VaultShare
 
 VaultShare works without the internet. You need a connection only to download it.
@@ -98,6 +113,7 @@ Start VaultShare, press `1` (Create Recovery Bundle) and answer the questions:
 | Number of Shares, and how many are needed | Two of three suits most families: one Share may get lost |
 | Output directory | A new folder for the files |
 | Folders for USB drives | `yes` for option 1 below, `no` for option 2 |
+| Cards with QR codes | `yes` to get pages that you can print, see [below](#%EF%B8%8F-print-the-cards) |
 | The secret, if it is a text | Type it twice. It stays hidden |
 
 Then [hand out the files](#-hand-out-the-files). Keep the secret somewhere else too until
@@ -136,9 +152,26 @@ Choose this if the holders should not be able to act before the time comes.
    useless.
 3. Tell the holders where the Payload is.
 
+### 🖨️ Print the cards
+
+A USB drive may fail within a few years, while paper lasts for decades. If you chose cards,
+open them in a browser and print them at 100% size, one page each:
+
+| Card | For |
+|---|---|
+| `card.html` in every `usb-` folder | The holder of this drive. It has the Share and the Payload |
+| `card-1.html`, `card-2.html` and so on | The holders in option 2. They have only the Share |
+| `payload-card.html` | You, or the place where the Payload is kept |
+
+- **Treat a card like the Share itself.** Whoever photographs it has a copy.
+- **Use your own printer.** Printers in shops and offices may keep a copy.
+- **Scan every printed card once** to see that it is readable, and check it with Check Bundle.
+- The Payload fits on a card only if the secret is short, such as a password. Otherwise the
+  card says that `payload.vsb` is needed too.
+
 ### ✅ In both cases
 
-- **Delete the Shares from your computer** once they are handed out.
+- **Delete the Shares and their cards from your computer** once they are handed out.
 - Make sure that the holders know each other, but **do not put a list of them on the
   drives**. A finder would know where to look for the other Shares.
 

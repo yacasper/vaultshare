@@ -4,12 +4,16 @@
 Usage: terminal.py <program> <empty directory>
 """
 
+import fcntl
+import json
 import os
 import pty
 import re
 import select
 import signal
+import struct
 import sys
+import termios
 import time
 
 PROGRAM, WORK_DIR = sys.argv[1:3]
@@ -26,6 +30,7 @@ def session(args, steps, timeout=10):
     if pid == 0:
         os.chdir(WORK_DIR)
         os.execv("/bin/sh", ["sh", "-c", WRAPPER, "sh", PROGRAM, *args])
+    fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 40, 100, 0, 0))
     output, position = b"", 0
 
     def wait_for(text):
@@ -60,12 +65,12 @@ signal.alarm(100)
 
 code, out, echo = session(
     ["split"],
-    [("option: ", "1"), ("shares [3]", "\r"), ("threshold [2]", "\r"), ("output]", "\r"), ("[yes]: ", "no\r"),
+    [("option: ", "1"), ("shares [3]", "\r"), ("threshold [2]", "\r"), ("output]", "\r"), ("holder?", "no\r"), ("cards", "no\r"),
      ("hidden): ", SECRET + "\r"), ("Confirm secret: ", SECRET + "\r")],
 )
 check("typed secret is not echoed", code == 0, SECRET not in out, echo)
 
-code, out, echo = session(["split", "-o", "x", "-n", "3", "-k", "2"], [("option: ", "1"), ("[yes]: ", "\r"), ("hidden): ", "abc\x03")])
+code, out, echo = session(["split", "-o", "x", "-n", "3", "-k", "2"], [("option: ", "1"), ("holder?", "\r"), ("cards", "\r"), ("hidden): ", "abc\x03")])
 check("Ctrl+C at the password", code == 9, "Cancelled." in out, echo,
       not os.path.exists(os.path.join(WORK_DIR, "x")))
 
@@ -92,6 +97,17 @@ check("menu reacts to valid keys only", code == 0, echo, out.count(CLEAR) == 3, 
 code, out, echo = session(["verify"], [("Folder with the files", partial + "\t\r"), ("Full check passed", "")])
 check("a completed folder is searched", code == 0, echo, "Shares: 3 found, 2 needed." in out)
 
+# The text of QR codes is pasted on one line and removed from the screen.
+def compact(path):
+    with open(path) as file:
+        return json.dumps(json.load(file), separators=(",", ":"))
+
+
+code, out, echo = session(
+    ["verify"], [("Folder with", compact(payload) + "\r"), ("Share 1", compact(share1) + "\r"),
+                 ("Share 2", compact(share3) + "\r"), ("Full check passed", "")])
+check("pasted QR code text", code == 0, echo, out.count("(pasted text)") == 3, out.count("\r\x1b[J") == 3)
+
 code, out, echo = session([], [("Select option: ", "\x03")])
 check("Ctrl+C in the menu", code == 9, "Cancelled." in out, echo)
 
@@ -100,11 +116,11 @@ check("Ctrl+D in the menu", code == 0, echo)
 
 work = os.path.basename(bundle)
 code, out, echo = session(
-    ["inspect"], [(".vss): ", work[:12] + "\t"), (work + "/", "sh\t"), ("share-", "\t"), ("share-3.vss", "2\t\r")])
+    ["inspect"], [("code text: ", work[:12] + "\t"), (work + "/", "sh\t"), ("share-", "\t"), ("share-3.vss", "2\t\r")])
 check("Tab completes paths", code == 0, echo, "Share index:     2" in out)
 
-code, out, echo = session(["inspect"], [(".vss): ", "abc\x03")])
+code, out, echo = session(["inspect"], [("code text: ", "abc\x03")])
 check("Ctrl+C at a path", code == 9, "Cancelled." in out, echo)
 
-code, out, echo = session(["inspect"], [(".vss): ", "\x04")])
+code, out, echo = session(["inspect"], [("code text: ", "\x04")])
 check("Ctrl+D at a path", code == 9, echo)

@@ -207,16 +207,18 @@ func (e *env) confirm(question, def string) (bool, error) {
 	}
 }
 
+// askLine uses the line editor if there is one.
+func (e *env) askLine(question, def string) (string, error) {
+	if e.readPath != nil {
+		return e.askWith(question, def, e.readPath)
+	}
+	return e.ask(question, def)
+}
+
 // askPath accepts what terminals insert when a file is dropped into them:
 // quoted paths, or paths with escaped spaces.
 func (e *env) askPath(question, def string) (string, error) {
-	var path string
-	var err error
-	if e.readPath != nil {
-		path, err = e.askWith(question, def, e.readPath)
-	} else {
-		path, err = e.ask(question, def)
-	}
+	path, err := e.askLine(question, def)
 	if err != nil {
 		return "", err
 	}

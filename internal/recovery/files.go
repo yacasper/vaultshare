@@ -6,8 +6,10 @@ import (
 	"fmt"
 	"path"
 	"path/filepath"
+	"slices"
 
 	"github.com/yacasper/vaultshare/internal/bundle"
+	"github.com/yacasper/vaultshare/internal/card"
 	"github.com/yacasper/vaultshare/internal/crypto"
 	"github.com/yacasper/vaultshare/internal/storage"
 )
@@ -15,63 +17,92 @@ import (
 // PayloadFileName is the name of the Payload in a new bundle.
 const PayloadFileName = "payload.vsb"
 
+const payloadCardName = "payload-card.html"
+
 // ErrVerification means that saved files do not hold the bundle.
 var ErrVerification = errors.New("saved bundle failed verification")
 
 // Saved holds the paths of a saved bundle.
 type Saved struct {
-	Payload string
-	Shares  []string
-	Folders []string // One for every holder; empty unless requested.
+	Payload     string
+	Shares      []string
+	Folders     []string // One for every holder; empty unless requested.
+	Cards       []string // One for every Share; empty unless requested.
+	PayloadCard string   // Empty if not requested or if the Payload is too large.
+}
+
+// Layout selects what is saved in addition to the Payload and the Shares.
+type Layout struct {
+	// Note puts each Share into a folder of its own, together with a copy of the
+	// Payload and this note as README.txt. The folders are named usb-1, usb-2
+	// and so on. No Share is stored outside of them.
+	Note []byte
+	// Cards adds pages to print. Cards of holders include the Payload only if
+	// the folders do, because it may be meant for a separate place.
+	Cards bool
 }
 
 // Save writes a bundle into dir, reads it back and verifies it. Existing files
 // are never overwritten. On any error, everything that was written is removed;
 // storage.Abort does the same if the program is interrupted.
-func Save(dir string, b *Bundle) (*Saved, error) { return save(dir, b, nil) }
-
-// SaveForHolders works like Save, but puts each Share into a folder of its own,
-// together with a copy of the Payload and a note. The folders are named usb-1,
-// usb-2 and so on. No Share is stored outside of them.
-func SaveForHolders(dir string, b *Bundle, note []byte) (*Saved, error) { return save(dir, b, note) }
-
-func save(dir string, b *Bundle, note []byte) (*Saved, error) {
+func Save(dir string, b *Bundle, layout Layout) (*Saved, error) {
 	data, err := b.Payload.Encode()
 	if err != nil {
 		return nil, err
 	}
 	files := []storage.File{{Name: PayloadFileName, Data: data}}
+	var copies []storage.File // Compared byte by byte after writing.
 	defer func() {
-		for _, file := range files {
+		for _, file := range slices.Concat(files, copies) {
 			crypto.Wipe(file.Data)
 		}
 	}()
 	saved := &Saved{Payload: filepath.Join(dir, PayloadFileName)}
+	if layout.Cards {
+		page, err := card.Payload(b.Payload)
+		switch {
+		case err == nil:
+			copies = append(copies, storage.File{Name: payloadCardName, Data: page})
+			saved.PayloadCard = filepath.Join(dir, payloadCardName)
+		case !errors.Is(err, card.ErrTooLarge):
+			return nil, err
+		}
+	}
 	for _, share := range b.Shares {
 		data, err := share.Encode()
 		if err != nil {
 			return nil, err
 		}
 		name, folder := fmt.Sprintf("share-%d.vss", share.Index), ""
-		if note != nil {
+		cardName, payload := fmt.Sprintf("card-%d.html", share.Index), (*bundle.Payload)(nil)
+		if layout.Note != nil {
 			folder = fmt.Sprintf("usb-%d", share.Index)
-			files = append(files,
+			cardName, payload = "card.html", &b.Payload
+			copies = append(copies,
 				storage.File{Name: folder + "/" + PayloadFileName, Data: files[0].Data},
-				storage.File{Name: folder + "/README.txt", Data: note})
+				storage.File{Name: folder + "/README.txt", Data: bytes.Clone(layout.Note)})
 			saved.Folders = append(saved.Folders, filepath.Join(dir, folder))
 		}
 		files = append(files, storage.File{Name: path.Join(folder, name), Data: data})
 		saved.Shares = append(saved.Shares, filepath.Join(dir, folder, name))
+		if layout.Cards {
+			page, err := card.Holder(payload, share)
+			if err != nil {
+				return nil, err
+			}
+			copies = append(copies, storage.File{Name: path.Join(folder, cardName), Data: page})
+			saved.Cards = append(saved.Cards, filepath.Join(dir, folder, cardName))
+		}
 	}
 
-	created, err := storage.CreateFiles(dir, files)
+	created, err := storage.CreateFiles(dir, slices.Concat(files, copies))
 	if err != nil {
 		return nil, err
 	}
 	err = verifySaved(saved, b.Payload.Ciphertext)
-	for _, folder := range saved.Folders {
+	for _, file := range copies {
 		if err == nil {
-			err = verifyCopy(filepath.Join(folder, PayloadFileName), files[0].Data)
+			err = verifyCopy(filepath.Join(dir, filepath.FromSlash(file.Name)), file.Data)
 		}
 	}
 	if err != nil {
@@ -160,18 +191,23 @@ func Load(path string) (*bundle.Payload, *NamedShare, error) {
 		return nil, nil, err
 	}
 	defer crypto.Wipe(data)
+	return Parse(path, data)
+}
+
+// Parse works like Load for data that does not come from a file.
+func Parse(name string, data []byte) (*bundle.Payload, *NamedShare, error) {
 	if bundle.IsPayload(data) {
 		payload, err := bundle.ParsePayload(data)
 		if err != nil {
-			return nil, nil, fmt.Errorf("%s: %w", path, err)
+			return nil, nil, fmt.Errorf("%s: %w", name, err)
 		}
 		return &payload, nil, nil
 	}
 	share, err := bundle.ParseShare(data)
 	if err != nil {
-		return nil, nil, fmt.Errorf("%s: %w", path, err)
+		return nil, nil, fmt.Errorf("%s: %w", name, err)
 	}
-	return nil, &NamedShare{Name: path, Share: share}, nil
+	return nil, &NamedShare{Name: name, Share: share}, nil
 }
 
 // LoadShares reads and parses .vss files.

@@ -25,11 +25,17 @@ func newInspectCommand(e *env) *cobra.Command {
 					return usageError("no file to inspect")
 				}
 				var err error
-				if path, err = e.askPath("File (.vsb or .vss)", ""); err != nil {
+				if path, err = e.askFile("File (.vsb or .vss) or QR code text"); err != nil {
 					return err
 				}
 			}
-			payload, share, err := recovery.Load(path)
+			load := recovery.Load
+			if isPasted(path) {
+				load = func(text string) (*bundle.Payload, *recovery.NamedShare, error) {
+					return recovery.Parse(pastedName, []byte(text))
+				}
+			}
+			payload, share, err := load(path)
 			if err != nil {
 				return err
 			}

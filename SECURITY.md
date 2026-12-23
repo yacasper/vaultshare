@@ -41,4 +41,6 @@ instead; only the maintainer can see such a report.
 - **Deleted files** can often be restored, especially on SSDs and USB drives.
 - **Visible metadata.** The files show the creation time, the bundle ID, the number
   of Shares, the threshold and the approximate size of the secret.
+- **Printed cards.** A QR code is a readable copy of a file, not encryption. Printers,
+  photos and scanner apps can keep or upload copies.
 - **Screen.** Terminal recording and screen sharing can capture a displayed secret.

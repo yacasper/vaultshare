@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"fmt"
 	"path/filepath"
 	"strings"
 	"unicode"
@@ -154,13 +155,11 @@ func cleanFileName(name string) string {
 // save stores a new bundle and explains what to do with it.
 func (e *env) save(s *scheme, b *recovery.Bundle) error {
 	n, k := b.Payload.TotalShares, b.Payload.Threshold
-	var saved *recovery.Saved
-	var err error
+	layout := recovery.Layout{Cards: s.cards}
 	if s.usb {
-		saved, err = recovery.SaveForHolders(s.output, b, holderNote(n, k))
-	} else {
-		saved, err = recovery.Save(s.output, b)
+		layout.Note = holderNote(n, k, s.cards)
 	}
+	saved, err := recovery.Save(s.output, b, layout)
 	if err != nil {
 		return err
 	}
@@ -172,36 +171,58 @@ func (e *env) save(s *scheme, b *recovery.Bundle) error {
 		e.say("\nShares:")
 		e.sayList(saved.Shares)
 	}
-	e.say("\nThreshold: %d of %d", k, n)
-	if s.usb {
-		e.say(`
-What to do now:
-  1. Copy the content of every folder to its own USB drive, and give each drive
-     to a different person. Any %d holders together can recover the secret, even
-     without you.
-  2. Add VaultShare for Windows and macOS to the drives:
-     %s
-  3. Keep the Payload above yourself. Without it, the Shares are useless.
-  4. Delete the folders from this computer. Until then, anyone who can read them
-     can recover the secret.
-  5. Check the files once a year: choose "Check Bundle" in the menu, or run
-     "vaultshare verify".`, k, releasesURL)
-	} else {
-		e.say(`
-What to do now:
-  1. Give every holder one Share and a copy of the Payload. A single Share with
-     the Payload does not reveal the secret. Any %d holders together can recover
-     it, even without you.
-  2. Keep a copy of the Payload yourself. Without it, the Shares are useless.
-  3. Delete the Shares from this folder. Until then, anyone who can read the
-     folder can recover the secret.
-  4. Check the files once a year: choose "Check Bundle" in the menu, or run
-     "vaultshare verify".`, k)
+	if s.cards {
+		e.say("\nCards to print:")
+		e.sayList(saved.Cards)
+		if saved.PayloadCard != "" {
+			e.say("  %s", saved.PayloadCard)
+		} else {
+			e.say("The encrypted secret is too large for a QR code, so the cards hold only the\nShares. Recovery from paper also needs %s.", recovery.PayloadFileName)
+		}
+	}
+	e.say("\nThreshold: %d of %d\n\nWhat to do now:", k, n)
+	for i, step := range nextSteps(s, k, saved.PayloadCard != "") {
+		e.say("  %d. %s", i+1, strings.ReplaceAll(step, "\n", "\n     "))
 	}
 	if n == k {
 		e.say("\nWarning: all %d Shares are needed. If one is lost, the secret is lost too.", n)
 	}
 	return nil
+}
+
+func nextSteps(s *scheme, threshold uint8, payloadCard bool) []string {
+	var steps []string
+	if s.usb {
+		steps = append(steps, fmt.Sprintf(`Copy the content of every folder to its own USB drive, and give each drive
+to a different person. Any %d holders together can recover the secret, even
+without you.`, threshold), `Add VaultShare for Windows and macOS to the drives:
+`+releasesURL)
+	} else {
+		steps = append(steps, fmt.Sprintf(`Give every holder one Share and a copy of the Payload. A single Share with
+the Payload does not reveal the secret. Any %d holders together can recover
+it, even without you.`, threshold))
+	}
+	if s.cards {
+		steps = append(steps, `Open the cards in a browser, print them on your own printer, and give every
+holder the card with their Share. A card is as sensitive as the Share itself.`)
+	}
+	switch {
+	case payloadCard:
+		steps = append(steps, `Keep a copy of the Payload yourself, and print its card as a spare. Without
+the Payload, the Shares are useless.`)
+	default:
+		steps = append(steps, "Keep a copy of the Payload yourself. Without it, the Shares are useless.")
+	}
+	files := "Shares from this folder"
+	switch {
+	case s.usb:
+		files = "folders from this computer"
+	case s.cards:
+		files = "Shares and their cards from this folder"
+	}
+	return append(steps, "Delete the "+files+`. Until then, anyone who can
+read them can recover the secret.`, `Check the files once a year: choose "Check Bundle" in the menu, or run
+"vaultshare verify".`)
 }
 
 func (e *env) sayList(paths []string) {

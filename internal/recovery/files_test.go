@@ -32,7 +32,7 @@ func restoreFiles(payload string, shares ...string) (*Secret, error) {
 
 func mustSave(t *testing.T, n, k uint8) *Saved {
 	t.Helper()
-	saved, err := Save(filepath.Join(t.TempDir(), "bundle"), mustCreate(t, n, k))
+	saved, err := Save(filepath.Join(t.TempDir(), "bundle"), mustCreate(t, n, k), Layout{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +68,7 @@ func TestSaveVerifiesAllConfigurations(t *testing.T) {
 func TestSaveForHolders(t *testing.T) {
 	t.Parallel()
 	dir := filepath.Join(t.TempDir(), "bundle")
-	saved, err := SaveForHolders(dir, mustCreate(t, 3, 2), []byte("note"))
+	saved, err := Save(dir, mustCreate(t, 3, 2), Layout{Note: []byte("note")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -122,7 +122,7 @@ func TestSaveNeverOverwrites(t *testing.T) {
 	t.Parallel()
 	saved := mustSave(t, 3, 2)
 	dir := filepath.Dir(saved.Payload)
-	if _, err := Save(dir, mustCreate(t, 5, 2)); !errors.Is(err, fs.ErrExist) {
+	if _, err := Save(dir, mustCreate(t, 5, 2), Layout{}); !errors.Is(err, fs.ErrExist) {
 		t.Errorf("err = %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "share-5.vss")); !errors.Is(err, fs.ErrNotExist) {
@@ -152,11 +152,11 @@ func TestSaveRejectsBrokenBundles(t *testing.T) {
 			b := mustCreate(t, 5, 2)
 			corrupt(b)
 			parent := t.TempDir()
-			if saved, err := Save(filepath.Join(parent, "bundle"), b); err == nil || saved != nil {
+			if saved, err := Save(filepath.Join(parent, "bundle"), b, Layout{}); err == nil || saved != nil {
 				t.Errorf("Save() = %v, %v", saved, err)
 			}
-			if saved, err := SaveForHolders(filepath.Join(parent, "bundle"), b, []byte("x")); err == nil || saved != nil {
-				t.Errorf("SaveForHolders() = %v, %v", saved, err)
+			if saved, err := Save(filepath.Join(parent, "bundle"), b, Layout{Note: []byte("x"), Cards: true}); err == nil || saved != nil {
+				t.Errorf("Save() for holders = %v, %v", saved, err)
 			}
 			if entries, err := os.ReadDir(parent); err != nil || len(entries) != 0 {
 				t.Errorf("left behind: %v, %v", entries, err)
@@ -177,7 +177,7 @@ func TestVerifySavedComparesKeysOfAllGroups(t *testing.T) {
 		t.Fatal(err)
 	}
 	b = reseal(t, b, key)
-	_, err = Save(filepath.Join(t.TempDir(), "bundle"), b)
+	_, err = Save(filepath.Join(t.TempDir(), "bundle"), b, Layout{})
 	if !errors.Is(err, ErrVerification) || !strings.Contains(err.Error(), "different key") {
 		t.Errorf("err = %v", err)
 	}
