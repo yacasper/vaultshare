@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="diagram.css">
 <style>
   section { display:none; }
+  h2.caption span { margin-left:0; } /* The guide already has a heading. */
   .grid { display:grid; align-items:center; gap:14px 6px; }
   .stack { display:grid; gap:14px; }
   .box { min-height:78px; }
@@ -47,7 +48,7 @@
 </svg>
 
 <section id="recover">
-<h2>From USB drives <span>Any 2 of the 3 holders are enough in this example</span></h2>
+<h2 class="caption"><span>Any 2 of the 3 holders are enough in this example</span></h2>
 <div class="grid" style="grid-template-columns:400px 60px 1fr 60px 270px">
   <div class="stack"><div class="box drive"><div class="name"><svg><use href="#usb"/></svg><b>usb-1</b></div><div class="files"><span class="lock">payload.vsb</span><span class="key">share-1.vss</span></div></div><div class="box drive"><div class="name"><svg><use href="#usb"/></svg><b>usb-3</b></div><div class="files"><span class="lock">payload.vsb</span><span class="key">share-3.vss</span></div></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div>
   <div class="box app"><b>VaultShare</b><ol><li>Type <code>2</code> (Recover Secret)</li><li>Drag in the first drive</li><li>Drag in the next drive</li></ol><small>On a computer that you all trust</small></div><div class="arrow"><svg><use href="#arrow"/></svg></div>
@@ -56,7 +57,7 @@
 </section>
 
 <section id="recover-cards">
-<h2>From printed cards <span>Paper is enough if the secret is short, such as a password</span></h2>
+<h2 class="caption"><span>Paper is enough if the secret is short, such as a password</span></h2>
 <div class="grid" style="grid-template-columns:300px 50px 1fr 50px 1fr 50px 210px">
   <div class="stack"><div class="box paper"><b>Card 1</b><div class="codes"><div class="code key"><svg><use href="#qr"/></svg><small>Your Share</small></div><div class="code lock"><svg><use href="#qr"/></svg><small>Payload</small></div></div></div><div class="box paper"><b>Card 3</b><div class="codes"><div class="code key"><svg><use href="#qr"/></svg><small>Your Share</small></div><div class="code lock"><svg><use href="#qr"/></svg><small>Payload</small></div></div></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div>
   <div class="box app"><b>Scan the codes</b><ol><li>The Payload from one card</li><li>The Share from each card</li></ol><small>With a phone, copy the text; never search for it</small></div><div class="arrow"><svg><use href="#arrow"/></svg></div>
@@ -66,7 +67,7 @@
 </section>
 
 <section id="hand-out-together">
-<h2>Option 1 <span>Every holder gets the Payload and one Share</span></h2>
+<h2 class="caption"><span>Every holder gets the Payload and one Share</span></h2>
 <div class="grid" style="grid-template-columns:300px 60px 1fr">
   <div class="box app"><b>VaultShare</b><p>Prepares one folder for every holder</p><small>Copy each folder to its own USB drive, print the card in it, then delete the folders from your computer</small></div><div class="arrow"><svg><use href="#arrow"/></svg></div>
   <div class="grid" style="grid-template-columns:400px 60px 1fr"><div class="box drive"><div class="name"><svg><use href="#usb"/></svg><b>usb-1</b></div><div class="files"><span class="lock">payload.vsb</span><span class="key">share-1.vss</span><span>card.html</span><span>README.txt</span></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box "><svg><use href="#person"/></svg><div><b>Holder 1</b><small>for example, your partner</small></div></div><div class="box drive"><div class="name"><svg><use href="#usb"/></svg><b>usb-2</b></div><div class="files"><span class="lock">payload.vsb</span><span class="key">share-2.vss</span><span>card.html</span><span>README.txt</span></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box "><svg><use href="#person"/></svg><div><b>Holder 2</b><small>a friend</small></div></div><div class="box drive"><div class="name"><svg><use href="#usb"/></svg><b>usb-3</b></div><div class="files"><span class="lock">payload.vsb</span><span class="key">share-3.vss</span><span>card.html</span><span>README.txt</span></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box "><svg><use href="#person"/></svg><div><b>Holder 3</b><small>a relative</small></div></div><div class="box lock"><svg><use href="#lock"/></svg><div><b>payload.vsb</b><small>one more copy</small></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box "><svg><use href="#person"/></svg><div><b>You</b><small>keep it yourself</small></div></div></div>
@@ -75,7 +76,7 @@
 </section>
 
 <section id="hand-out-apart">
-<h2>Option 2 <span>The Payload waits in a separate place</span></h2>
+<h2 class="caption"><span>The Payload waits in a separate place</span></h2>
 <div class="grid" style="grid-template-columns:1fr 60px 1fr;column-gap:12px">
   <div class="box key"><svg><use href="#key"/></svg><div><b>Share 1</b></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box "><svg><use href="#person"/></svg><div><b>Holder 1</b><small>for example, your partner</small></div></div><div class="box key"><svg><use href="#key"/></svg><div><b>Share 2</b></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box "><svg><use href="#person"/></svg><div><b>Holder 2</b><small>a friend</small></div></div><div class="box key"><svg><use href="#key"/></svg><div><b>Share 3</b></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box "><svg><use href="#person"/></svg><div><b>Holder 3</b><small>a relative</small></div></div>
   <div class="box lock"><svg><use href="#lock"/></svg><div><b>Payload</b><small>copy 1</small></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box "><svg><use href="#safe"/></svg><div><b>Bank safe deposit box</b><small>opened when the time comes</small></div></div>

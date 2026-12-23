@@ -53,10 +53,8 @@ If you do not know how many Shares are enough, start anyway: VaultShare tells yo
   <img src="assets/guide-recover-light.png" alt="Two holders bring their USB drives. On a trusted computer, type 2 in VaultShare and drag in one drive after the other. VaultShare gives the secret back. Then delete any copied files.">
 </picture>
 
-Drag the first drive into the window and press Enter. VaultShare finds the files on it and
-asks for the next drive if it needs more Shares.
-
-You can also drag in a single file, or a folder with the files of all holders.
+Press Enter after each drive. VaultShare finds the files by itself and stops asking when it has
+enough Shares. You can also drag in a single file, or a folder with the files of all holders.
 
 ### 📄 From printed cards
 
@@ -64,9 +62,6 @@ You can also drag in a single file, or a folder with the files of all holders.
   <source media="(prefers-color-scheme: dark)" srcset="assets/guide-recover-cards-dark.png">
   <img src="assets/guide-recover-cards-light.png" alt="Two holders bring their printed cards. Scan the Payload code from one card and the Share code from each card. In VaultShare, type 2, paste each text and press Enter. VaultShare gives the secret back. With a phone, copy the text and never search for it.">
 </picture>
-
-First scan the **Payload** code of one card, then the **Your Share** code of each card. Paste
-every text into VaultShare and press Enter.
 
 - **With a USB QR scanner,** which types the text by itself, you do not need to paste. This is
   the safest way.
