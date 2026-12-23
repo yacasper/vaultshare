@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<!-- Source of the guide-*.png diagrams. Render with "make diagram". The part after
+     "#" selects a section and the theme, for example guide.html#refresh,dark. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>VaultShare guide diagrams</title>
+<link rel="stylesheet" href="diagram.css">
+<style>
+  section { display:none; }
+  .grid { display:grid; align-items:center; gap:14px 6px; }
+  .stack { display:grid; gap:14px; }
+  .box { min-height:78px; }
+  .app { display:block; padding:20px; }
+  .app ol { padding-left:22px; margin:10px 0; }
+  .app li { margin:5px 0; }
+  .app p { margin:8px 0; }
+  code { font:16px ui-monospace,Menlo,monospace; border:1px solid var(--line); border-radius:5px; padding:0 6px; }
+  .drive { justify-content:space-between; padding:10px 18px; }
+  .name { display:flex; align-items:center; gap:10px; }
+  .files { display:grid; gap:4px; width:190px; }
+  .files span { font:15px ui-monospace,Menlo,monospace; border:1px solid var(--line); border-radius:6px; padding:1px 10px; }
+  .files .lock, .files .key { border-color:currentColor; }
+  .cards { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:20px; padding-top:20px; border-top:2px dashed var(--line); }
+  .plus { text-align:center; font-size:28px; color:var(--muted); }
+  .old { border-style:dashed; color:var(--muted); background:none; }
+</style>
+<svg style="display:none">
+  <symbol id="secret" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M7 10v4M5.3 11l3.4 2M8.7 11l-3.4 2M13 10v4M11.3 11l3.4 2M14.7 11l-3.4 2M17 15h2"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol>
+  <symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7 20 3M16.5 6.5l3 3"/></symbol>
+  <symbol id="no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 8.5 7 7M15.5 8.5l-7 7"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19M15 6l6 6-6 6"/></symbol>
+  <symbol id="usb" viewBox="0 0 24 24"><rect x="7" y="9" width="10" height="13" rx="2"/><path d="M9 9V3h6v6M11 5.5v1M13 5.5v1"/></symbol>
+  <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5.5-6"/></symbol>
+  <symbol id="safe" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="15" rx="2"/><circle cx="12" cy="11.5" r="3.5"/><path d="M12 8v7M8.5 11.5h7M6 19v2M18 19v2"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="renew" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4.5h-4.5"/></symbol>
+  <symbol id="warn" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19zM12 10v4.5M12 17.2v.1"/></symbol>
+</svg>
+
+<section id="recover">
+<h2>Recover a secret <span>Any 2 of the 3 holders are enough in this example</span></h2>
+<div class="grid" style="grid-template-columns:400px 60px 1fr 60px 270px">
+  <div class="stack"><div class="box drive"><div class="name"><svg><use href="#usb"/></svg><b>usb-1</b></div><div class="files"><span class="lock">payload.vsb</span><span class="key">share-1.vss</span><span>README.txt</span></div></div><div class="box drive"><div class="name"><svg><use href="#usb"/></svg><b>usb-3</b></div><div class="files"><span class="lock">payload.vsb</span><span class="key">share-3.vss</span><span>README.txt</span></div></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div>
+  <div class="box app"><b>VaultShare</b><ol><li>Copy the files to one folder</li><li>Type <code>2</code> (Recover Secret)</li><li>Drag in one Payload</li><li>Drag in each Share</li></ol><small>On a computer that you all trust</small></div><div class="arrow"><svg><use href="#arrow"/></svg></div>
+  <div class="stack"><div class="box secret"><svg><use href="#secret"/></svg><div><b>Your secret</b><small>write it down or save it</small></div></div><div class="box "><svg><use href="#trash"/></svg><div><b>Then clean up</b><small>delete the copied files</small></div></div></div>
+</div>
+</section>
+
+<section id="hand-out-together">
+<h2>Option 1 <span>Every holder gets the Payload and one Share</span></h2>
+<div class="grid" style="grid-template-columns:300px 60px 1fr">
+  <div class="box app"><b>VaultShare</b><p>Prepares one folder for every holder</p><small>Copy each folder to its own USB drive, then delete the folders from your computer</small></div><div class="arrow"><svg><use href="#arrow"/></svg></div>
+  <div class="grid" style="grid-template-columns:400px 60px 1fr"><div class="box drive"><div class="name"><svg><use href="#usb"/></svg><b>usb-1</b></div><div class="files"><span class="lock">payload.vsb</span><span class="key">share-1.vss</span><span>README.txt</span></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box "><svg><use href="#person"/></svg><div><b>Holder 1</b><small>for example, your partner</small></div></div><div class="box drive"><div class="name"><svg><use href="#usb"/></svg><b>usb-2</b></div><div class="files"><span class="lock">payload.vsb</span><span class="key">share-2.vss</span><span>README.txt</span></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box "><svg><use href="#person"/></svg><div><b>Holder 2</b><small>a friend</small></div></div><div class="box drive"><div class="name"><svg><use href="#usb"/></svg><b>usb-3</b></div><div class="files"><span class="lock">payload.vsb</span><span class="key">share-3.vss</span><span>README.txt</span></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box "><svg><use href="#person"/></svg><div><b>Holder 3</b><small>a relative</small></div></div><div class="box lock"><svg><use href="#lock"/></svg><div><b>payload.vsb</b><small>one more copy</small></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box "><svg><use href="#person"/></svg><div><b>You</b><small>keep it yourself</small></div></div></div>
+</div>
+<div class="cards"><div class="box key"><svg><use href="#check"/></svg><div><b>Any 2 holders</b><small>can recover the secret, even without you</small></div></div><div class="box no"><svg><use href="#no"/></svg><div><b>One holder alone</b><small>cannot open anything</small></div></div></div>
+</section>
+
+<section id="hand-out-apart">
+<h2>Option 2 <span>The Payload waits in a separate place</span></h2>
+<div class="grid" style="grid-template-columns:1fr 60px 1fr;column-gap:12px">
+  <div class="box key"><svg><use href="#key"/></svg><div><b>Share 1</b></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box "><svg><use href="#person"/></svg><div><b>Holder 1</b><small>for example, your partner</small></div></div><div class="box key"><svg><use href="#key"/></svg><div><b>Share 2</b></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box "><svg><use href="#person"/></svg><div><b>Holder 2</b><small>a friend</small></div></div><div class="box key"><svg><use href="#key"/></svg><div><b>Share 3</b></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box "><svg><use href="#person"/></svg><div><b>Holder 3</b><small>a relative</small></div></div>
+  <div class="box lock"><svg><use href="#lock"/></svg><div><b>Payload</b><small>copy 1</small></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box "><svg><use href="#safe"/></svg><div><b>Bank safe deposit box</b><small>opened when the time comes</small></div></div>
+  <div class="box lock"><svg><use href="#lock"/></svg><div><b>Payload</b><small>copy 2</small></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box "><svg><use href="#safe"/></svg><div><b>Notary, or with your will</b><small>in a different place</small></div></div>
+</div>
+<div class="cards"><div class="box key"><svg><use href="#check"/></svg><div><b>2 holders and a Payload</b><small>recover the secret</small></div></div><div class="box no"><svg><use href="#no"/></svg><div><b>All holders without a Payload</b><small>cannot recover anything</small></div></div></div>
+</section>
+
+<section id="maintain">
+<h2>What to do when <span>something changes, or a year has passed</span></h2>
+<div class="grid" style="grid-template-columns:1fr 60px 1.25fr;column-gap:12px">
+  <div class="box "><svg><use href="#clock"/></svg><div><b>A year has passed</b></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box key"><svg><use href="#check"/></svg><div><b>Check Bundle</b><small>type 3 in the menu; the secret is not shown</small></div></div>
+  <div class="box "><svg><use href="#key"/></svg><div><b>A Share is lost</b><small>or a holder leaves on good terms</small></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box lock"><svg><use href="#renew"/></svg><div><b>Refresh Bundle</b><small>type 4, hand out the new files, destroy all old ones</small></div></div>
+  <div class="box "><svg><use href="#person"/></svg><div><b>You no longer trust a holder</b><small>or strangers may have enough files</small></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box secret"><svg><use href="#secret"/></svg><div><b>Change the secret itself</b><small>then create a new bundle; a refresh is not enough</small></div></div>
+  <div class="box "><svg><use href="#secret"/></svg><div><b>The secret has changed</b><small>for example, a new password</small></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box secret"><svg><use href="#lock"/></svg><div><b>Create a new bundle</b><small>hand it out and destroy the old one</small></div></div>
+</div>
+</section>
+
+<section id="refresh">
+<h2>After a refresh <span>Old and new files do not mix, but the old set still works</span></h2>
+<div class="grid" style="grid-template-columns:1fr 26px 1fr 60px 1.35fr">
+  <div class="box lock"><svg><use href="#lock"/></svg><div><b>New Payload</b></div></div><div class="plus">+</div><div class="box key"><svg><use href="#key"/></svg><div><b>2 new Shares</b></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box key"><svg><use href="#check"/></svg><div><b>Recovers the secret</b><small>this is your bundle now</small></div></div>
+  <div class="box lock"><svg><use href="#lock"/></svg><div><b>New Payload</b></div></div><div class="plus">+</div><div class="box old"><svg><use href="#key"/></svg><div><b>2 old Shares</b></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box no"><svg><use href="#no"/></svg><div><b>Refused</b><small>the Shares do not match</small></div></div>
+  <div class="box old"><svg><use href="#lock"/></svg><div><b>Old Payload</b></div></div><div class="plus">+</div><div class="box old"><svg><use href="#key"/></svg><div><b>2 old Shares</b></div></div><div class="arrow"><svg><use href="#arrow"/></svg></div><div class="box secret"><svg><use href="#warn"/></svg><div><b>Still recovers the secret</b><small>so destroy all old files</small></div></div>
+</div>
+</section>
+
+<script>
+  const [name, theme] = location.hash.slice(1).split(",")
+  document.getElementById(name).style.display = "block"
+  if (theme === "dark") document.documentElement.classList.add("dark")
+  document.title = document.body.offsetHeight
+</script>
+</html>

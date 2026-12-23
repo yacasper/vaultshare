@@ -18,10 +18,20 @@ the key to that file into several parts:
 - The **Shares** (`share-1.vss`, `share-2.vss`, ...) are the parts of the key. Each
   goes to a different person or place.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-dark.png">
+  <img src="assets/how-it-works-light.png" alt="Back up: VaultShare turns your secret into a Payload and three Shares. Recover: the Payload and any two Shares give the secret back. The Payload with one Share stays locked.">
+</picture>
+
 To get the secret back, you need the Payload and enough Shares, for example any two
 of three. One Share alone is useless, so no single person can read the secret.
 
 ## Recover a secret
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/guide-recover-dark.png">
+  <img src="assets/guide-recover-light.png" alt="Two holders bring their USB drives. Copy the files to one folder on a trusted computer, type 2 in VaultShare, and drag in one Payload and each Share. VaultShare gives the secret back. Then delete the copied files.">
+</picture>
 
 You need:
 
@@ -81,7 +91,8 @@ gh attestation verify <file> --repo yacasper/vaultshare
 
 1. Start VaultShare, type `1` (Create Recovery Bundle) and press Enter.
 2. Choose what to back up: text, such as a password, or a file of up to 100 MiB. You
-   can drag the file into the window, or type its path and complete it with the Tab key. Its name is stored too, in encrypted form.
+   can drag the file into the window, or type its path and complete it with the Tab
+   key. Its name is stored too, in encrypted form.
 3. Choose how many Shares to create, and how many are needed for recovery. Two of
    three suits most families. Make sure that you can lose one Share.
 4. Choose a folder for the files.
@@ -100,6 +111,11 @@ Shares than needed does not reveal the secret.
 There are two good ways to store the Payload.
 
 ### Option 1: every holder gets a copy of the Payload
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/guide-hand-out-together-dark.png">
+  <img src="assets/guide-hand-out-together-light.png" alt="VaultShare prepares the folders usb-1, usb-2 and usb-3. Each holds the Payload, one Share and README.txt, and goes to a different holder. You keep one more copy of the Payload. Any two holders can recover the secret, even without you. One holder alone cannot open anything.">
+</picture>
 
 This is the simplest way and suits most families. VaultShare prepares it for you: answer
 `yes` when it asks about folders for USB drives. It creates `usb-1`, `usb-2` and so on,
@@ -123,6 +139,11 @@ drawback: they can also do this without you.
 
 ### Option 2: the Payload is kept separately
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/guide-hand-out-apart-dark.png">
+  <img src="assets/guide-hand-out-apart-light.png" alt="Each of the three holders gets one Share. One copy of the Payload is in a bank safe deposit box, another with a notary or your will. Two holders and a Payload recover the secret. All holders without a Payload cannot recover anything.">
+</picture>
+
 Answer `no` to the question about USB drives, and give the holders only their Shares, the
 program and this guide. Put the Payload where they can get it only when the time comes,
 for example in a bank safe deposit box, with a notary or with your will. Tell them where
@@ -139,6 +160,11 @@ mailbox: whoever gets into it could collect them all.
 
 ## Keep the backup working
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/guide-maintain-dark.png">
+  <img src="assets/guide-maintain-light.png" alt="A year has passed: check the bundle. A Share is lost or a holder leaves on good terms: refresh the bundle. You no longer trust a holder: change the secret itself and create a new bundle. The secret has changed: create a new bundle.">
+</picture>
+
 **Check the files once a year.** Choose `3` (Check Bundle) and give it the Payload and
 enough Shares. It tests that they recover the secret, without showing it.
 
@@ -146,6 +172,11 @@ enough Shares. It tests that they recover the secret, without showing it.
 Bundle). It creates a new Payload and new Shares. Hand them out, then destroy all
 copies of the old Payload and all old Shares, because together they still work. If you
 cannot be sure that all of them are gone, change the secret itself.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/guide-refresh-dark.png">
+  <img src="assets/guide-refresh-light.png" alt="After a refresh, the new Payload with two new Shares recovers the secret. The new Payload with two old Shares is refused. The old Payload with two old Shares still recovers the secret, so destroy all old files.">
+</picture>
 
 **If you no longer trust a holder,** change the secret itself and create a new bundle. A
 refresh does not take away access: with the old Payload and enough old Shares, that
