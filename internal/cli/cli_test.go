@@ -414,7 +414,10 @@ func TestSplitForHolders(t *testing.T) {
 
 	// Without the flag, scripts get the plain layout.
 	plain := filepath.Join(t.TempDir(), "plain")
-	script(secret, "split", "--stdin", "-o", plain).check(t, ExitOK, filepath.Join(plain, "share-1.vss"), "")
+	r = script(secret, "split", "--stdin", "-o", plain)
+	r.check(t, ExitOK, filepath.Join(plain, "share-1.vss"), "")
+	// The holders may be meant to wait, so the advice keeps the Payload apart.
+	r.check(t, ExitOK, "Put copies of the Payload in at least two safe places", "")
 	if _, err := os.Stat(filepath.Join(plain, "usb-1")); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("err = %v", err)
 	}

@@ -198,15 +198,24 @@ to a different person. Any %d holders together can recover the secret, even
 without you.`, threshold), `Add VaultShare for Windows and macOS to the drives:
 `+releasesURL)
 	} else {
-		steps = append(steps, fmt.Sprintf(`Give every holder one Share and a copy of the Payload. A single Share with
-the Payload does not reveal the secret. Any %d holders together can recover
-it, even without you.`, threshold))
+		steps = append(steps, fmt.Sprintf(`Give every holder one Share. Any %d holders together can recover the secret,
+but only with the Payload.`, threshold))
 	}
 	if s.cards {
 		steps = append(steps, `Open the cards in a browser, print them on your own printer, and give every
 holder the card with their Share. A card is as sensitive as the Share itself.`)
 	}
 	switch {
+	case !s.usb:
+		// The holders may be meant to wait, so the Payload stays apart.
+		step := `Put copies of the Payload in at least two safe places, such as a bank and a
+notary, and tell the holders where they are. Without the Payload, the Shares
+are useless. Give the holders a copy only if they may recover the secret at
+any time, even without you.`
+		if payloadCard {
+			step += "\nPrint the Payload card as a spare."
+		}
+		steps = append(steps, step)
 	case payloadCard:
 		steps = append(steps, `Keep a copy of the Payload yourself, and print its card as a spare. Without
 the Payload, the Shares are useless.`)
