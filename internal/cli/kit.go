@@ -32,14 +32,15 @@ You need %s.
   2. Start VaultShare. If it is not on this drive, download it from
      %s
   3. Choose "Recover Secret".
-  4. Drag payload.vsb into the window and press Enter. Then do the same
-     with the share file from each drive.
-  5. When you are done, delete all copies from the computer.
+  4. Drag this drive, or the folder with its files, into the window and
+     press Enter. Then do the same with each of the other drives.
+  5. If you copied files to the computer, delete them when you are done.
 
 ONCE A YEAR
 
 Check that this drive still works: start VaultShare, choose "Check Bundle"
-and give it both files. This does not reveal the secret.
+and drag this drive into the window. If it asks for more Shares, press Enter.
+This does not reveal the secret.
 
 Full guide: https://github.com/yacasper/vaultshare/blob/main/GUIDE.md
 `, need, releasesURL)

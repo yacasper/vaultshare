@@ -23,9 +23,13 @@ func newCombineCommand(e *env) *cobra.Command {
 		Short: "Recover a secret",
 		Long: `Recover a secret from the Payload and enough Shares.
 
+With --folder, VaultShare finds the files itself. It looks in this folder and in
+the folders directly inside it, and skips files that do not belong together.
+
 Text can be shown in the terminal after confirmation. Use --output to save the
 secret to a file, or --stdout to pass it to another program.`,
 		Example: `  vaultshare combine
+  vaultshare combine --folder ./files
   vaultshare combine --payload payload.vsb --share share-1.vss --share share-3.vss
   vaultshare combine -p payload.vsb -s share-1.vss -s share-3.vss --output keys.kdbx`,
 		Args: usageArgs(cobra.NoArgs),

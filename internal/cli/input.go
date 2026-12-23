@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/spf13/pflag"
 
@@ -17,11 +18,13 @@ import (
 
 // sources names the files of an existing bundle.
 type sources struct {
+	folder  string // Searched for the files that are not named.
 	payload string
 	shares  []string
 }
 
 func (s *sources) register(flags *pflag.FlagSet) {
+	flags.StringVar(&s.folder, "folder", "", "folder with the Payload and Shares, or with folders that hold them")
 	flags.StringVarP(&s.payload, "payload", "p", "", "Payload file (.vsb)")
 	flags.StringArrayVarP(&s.shares, "share", "s", nil, "Share file (.vss); repeat for every Share")
 }
@@ -29,7 +32,7 @@ func (s *sources) register(flags *pflag.FlagSet) {
 // load reads the bundle files and asks for the missing ones. If partial is set,
 // the user may stop before the threshold is reached.
 func (e *env) load(s sources, partial bool) (bundle.Payload, []recovery.NamedShare, error) {
-	payload, err := e.loadPayload(s.payload)
+	payload, found, err := e.loadPayload(s)
 	if err != nil {
 		return bundle.Payload{}, nil, err
 	}
@@ -44,34 +47,101 @@ func (e *env) load(s sources, partial bool) (bundle.Payload, []recovery.NamedSha
 	for _, name := range checked.Duplicates {
 		e.note("Warning: %s repeats another Share and does not count.", name)
 	}
-	shares = checked.Distinct
+	shares = e.addFound(payload, checked.Distinct, found)
 	if e.interactive {
 		shares, err = e.askShares(payload, shares, partial)
 	}
 	return payload, shares, err
 }
 
-func (e *env) loadPayload(path string) (bundle.Payload, error) {
-	if path != "" {
-		return recovery.LoadPayload(path)
-	}
-	if !e.interactive {
-		return bundle.Payload{}, usageError("--payload is required")
+// loadPayload also returns the content of the folder if one was given.
+func (e *env) loadPayload(s sources) (bundle.Payload, *recovery.Folder, error) {
+	switch {
+	case s.payload != "":
+		payload, err := recovery.LoadPayload(s.payload)
+		if err != nil || s.folder == "" {
+			return payload, nil, err
+		}
+		found, err := recovery.LoadFolder(s.folder)
+		return payload, found, err
+	case s.folder != "":
+		return e.searchPayload(s.folder)
+	case !e.interactive:
+		return bundle.Payload{}, nil, usageError("use --folder or --payload")
 	}
 	for {
-		path, err := e.askPath("Payload file (.vsb)", "")
+		path, err := e.askPath("Folder with the files, or Payload file (.vsb)", "")
 		if err != nil {
-			return bundle.Payload{}, err
+			return bundle.Payload{}, nil, err
 		}
 		if path == "" {
 			continue
 		}
-		payload, err := recovery.LoadPayload(path)
+		var payload bundle.Payload
+		var found *recovery.Folder
+		if isFolder(path) {
+			payload, found, err = e.searchPayload(path)
+		} else {
+			payload, err = recovery.LoadPayload(path)
+		}
 		if err == nil {
-			return payload, nil
+			return payload, found, nil
 		}
 		e.report(err)
 	}
+}
+
+func isFolder(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
+}
+
+// searchPayload never guesses which one of several different Payloads is meant.
+func (e *env) searchPayload(folder string) (bundle.Payload, *recovery.Folder, error) {
+	found, err := recovery.LoadFolder(folder)
+	if err != nil {
+		return bundle.Payload{}, nil, err
+	}
+	switch {
+	case found.Payload == nil:
+		e.noteSkipped(found.Skipped)
+		err = withCode(ExitFileSystem, fmt.Errorf("%s contains no usable Payload (.vsb)", folder))
+	case len(found.Conflicts) > 0:
+		err = usageError("%s contains different Payloads; choose one file:\n  %s",
+			folder, strings.Join(append([]string{found.PayloadPath}, found.Conflicts...), "\n  "))
+	default:
+		e.note("Found the Payload: %s", found.PayloadPath)
+		return *found.Payload, found, nil
+	}
+	recovery.WipeShares(found.Shares)
+	return bundle.Payload{}, nil, err
+}
+
+func (e *env) noteSkipped(reasons []error) {
+	for _, reason := range reasons {
+		e.note("Skipped %v", reason)
+	}
+}
+
+// addFound adds the Shares from a folder that match the Payload. The user did
+// not name these files, so others are skipped, and copies are normal.
+func (e *env) addFound(payload bundle.Payload, shares []recovery.NamedShare, found *recovery.Folder) []recovery.NamedShare {
+	if found == nil {
+		return shares
+	}
+	e.noteSkipped(found.Skipped)
+	for _, share := range found.Shares {
+		if err := payload.CheckShare(share.Share); err != nil {
+			e.note("Skipped %s: %v", share.Name, err)
+		} else if !slices.ContainsFunc(shares, func(s recovery.NamedShare) bool { return s.Index == share.Index }) {
+			e.note("Found Share %d: %s", share.Index, share.Name)
+			shares = append(shares, share)
+			continue
+		}
+		recovery.WipeShares([]recovery.NamedShare{share})
+	}
+	e.note("Shares: %d found, %d needed.", len(shares), payload.Threshold)
+	return shares
 }
 
 func (e *env) askShares(payload bundle.Payload, shares []recovery.NamedShare, partial bool) ([]recovery.NamedShare, error) {
@@ -80,7 +150,7 @@ func (e *env) askShares(payload bundle.Payload, shares []recovery.NamedShare, pa
 		e.note("Press Enter without a path if you have no more Shares.")
 	}
 	for len(shares) < need {
-		path, err := e.askPath(fmt.Sprintf("Share %d of %d (.vss)", len(shares)+1, need), "")
+		path, err := e.askPath(fmt.Sprintf("Share %d of %d (.vss file or folder)", len(shares)+1, need), "")
 		if err != nil {
 			return nil, err
 		}
@@ -88,6 +158,15 @@ func (e *env) askShares(payload bundle.Payload, shares []recovery.NamedShare, pa
 			if partial {
 				break
 			}
+			continue
+		}
+		if isFolder(path) {
+			found, err := recovery.LoadFolder(path)
+			if err != nil {
+				e.report(err)
+				continue
+			}
+			shares = e.addFound(payload, shares, found)
 			continue
 		}
 		added, err := recovery.LoadShares([]string{path})

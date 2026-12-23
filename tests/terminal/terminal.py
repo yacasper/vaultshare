@@ -72,6 +72,7 @@ check("Ctrl+C at the password", code == 9, "Cancelled." in out, echo,
 bundle = os.path.join(WORK_DIR, "vaultshare-output")
 payload, share1, share2, share3 = (
     os.path.join(bundle, name) for name in ("payload.vsb", "share-1.vss", "share-2.vss", "share-3.vss"))
+partial = bundle[:-3]
 combine = ["combine", "-p", payload, "-s", share1]
 
 code, out, echo = session(
@@ -87,6 +88,9 @@ code, out, echo = session(
          ("Share 2", share2 + "\r"), ("Full check passed", ""), ("main menu. ", "\r"), ("Select option: ", "7")])
 check("menu reacts to valid keys only", code == 0, echo, out.count(CLEAR) == 3, out.find(CLEAR) < out.find("VAULTSHARE"),
       out.count("VAULTSHARE") == 2, "Select option: 3\r\n" in out)
+
+code, out, echo = session(["verify"], [("Folder with the files", partial + "\t\r"), ("Full check passed", "")])
+check("a completed folder is searched", code == 0, echo, "Shares: 3 found, 2 needed." in out)
 
 code, out, echo = session([], [("Select option: ", "\x03")])
 check("Ctrl+C in the menu", code == 9, "Cancelled." in out, echo)

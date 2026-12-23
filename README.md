@@ -98,7 +98,7 @@ Every menu item is also a command:
 | Command | What it does |
 |---|---|
 | `vaultshare split` | Encrypt a secret and create the Shares. `--usb` prepares the folders |
-| `vaultshare combine` | Recover the secret |
+| `vaultshare combine` | Recover the secret. `--folder` finds the files in a folder |
 | `vaultshare verify` | Check files without showing the secret |
 | `vaultshare drill` | Practice a recovery step by step, without showing the secret |
 | `vaultshare refresh` | Replace the Payload and all Shares |

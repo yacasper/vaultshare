@@ -35,7 +35,7 @@ With fewer Shares, nobody can open it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/guide-recover-dark.png">
-  <img src="assets/guide-recover-light.png" alt="Two holders bring their USB drives. Copy the files to one folder on a trusted computer, type 2 in VaultShare, and drag in one Payload and each Share. VaultShare gives the secret back. Then delete the copied files.">
+  <img src="assets/guide-recover-light.png" alt="Two holders bring their USB drives. On a trusted computer, type 2 in VaultShare and drag in each drive, or one folder with all files. VaultShare finds the files and gives the secret back. Then delete any copied files.">
 </picture>
 
 You need one Payload and enough Shares. If you do not know how many are enough, start
@@ -44,14 +44,17 @@ anyway: VaultShare tells you after you give it the Payload.
 1. Meet at a computer that you all trust. Do not send the files by e-mail or chat, where
    someone could collect them.
 2. [Install VaultShare](#-install-vaultshare) and start it.
-3. Copy one Payload and the Shares to a folder on the computer.
-4. Press `2` (Recover Secret).
-5. Drag the Payload into the window and press Enter. Do the same with each Share.
-6. Get the secret:
+3. Press `2` (Recover Secret).
+4. Drag the first USB drive into the window and press Enter. VaultShare finds the files on
+   it and asks for the next drive if it needs more Shares.
+5. Get the secret:
    - **A text** is shown after you type `yes`. Write it down, then press Enter to hide it.
    - **A file** is saved in the current folder under its original name when you press
      Enter. You can also type another name.
-7. Delete the files you copied in step 3.
+6. If you copied any files to the computer, delete them.
+
+Instead of a drive, you can drag in a single file or a folder with all files. VaultShare
+looks in the folder and in the folders directly inside it, but no deeper.
 
 ## 📦 Install VaultShare
 
@@ -169,6 +172,8 @@ helps.
 | `share does not match the payload` | This Share is damaged or belongs to another bundle. Try a different one. If all are refused, try another Payload |
 | `authentication failed` | The Payload is damaged. Try another copy of it |
 | `unsupported format` | Install a newer version of VaultShare |
+| `contains no usable Payload` | The folder has no `.vsb` file, or it is damaged. Choose another folder or drive |
+| `contains different Payloads` | The folder holds files of several bundles. Drag in the right `.vsb` file first, then the folder |
 | `file already exists` | Choose another folder or file name |
 
 Without the Payload and enough Shares, nobody can recover the secret, not even the author

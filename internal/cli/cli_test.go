@@ -137,13 +137,13 @@ func TestScriptsGetUsageErrors(t *testing.T) {
 		"too many shares":              {[]string{"split", "--stdin", "-n", "256"}, "invalid argument"},
 		"empty output directory":       {[]string{"split", "--stdin", "-o", ""}, "output directory is empty"},
 		"combine without destination":  {[]string{"combine", "-p", "x"}, "use --output or --stdout"},
-		"combine without a payload":    {[]string{"combine", "--stdout"}, "--payload is required"},
+		"combine without a payload":    {[]string{"combine", "--stdout"}, "use --folder or --payload"},
 		"combine to two destinations":  {[]string{"combine", "--stdout", "-o", "x"}, "cannot be used together"},
 		"force without output":         {[]string{"combine", "--stdout", "--force"}, "--force requires --output"},
 		"verify nothing":               {[]string{"verify"}, "no files"},
 		"inspect nothing":              {[]string{"inspect"}, "no file"},
 		"drill":                        {[]string{"drill"}, "needs a terminal"},
-		"refresh without a payload":    {[]string{"refresh"}, "--payload is required"},
+		"refresh without a payload":    {[]string{"refresh"}, "use --folder or --payload"},
 		"generate without destination": {[]string{"generate"}, "use --stdout"},
 		"generate too short":           {[]string{"generate", "--stdout", "-l", "7"}, "from 8 to 1024"},
 		"generate unknown set":         {[]string{"generate", "--stdout", "-c", "emoji"}, "unknown character set"},
@@ -664,7 +664,7 @@ func TestMenuShowsVersion(t *testing.T) {
 
 func TestMenu(t *testing.T) {
 	f := makeBundle(t, 2)
-	r := chat([]string{"9", "x", "5", f.shares[0], "", "3", f.dir, f.payload, f.shares[0], f.shares[1], "", "7"})
+	r := chat([]string{"9", "x", "5", f.shares[0], "", "3", f.dir, "", "3", f.payload, f.shares[0], f.shares[1], "", "7"})
 	r.check(t, ExitOK, "Full check passed", "Please enter a number from 1 to 7")
 	r.check(t, ExitOK, "", "Return every Share to its place")
 	r.check(t, ExitOK, "Share index:     1", "6. Generate Random Secret      create a strong password\n  7. Exit\n")

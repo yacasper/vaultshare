@@ -26,9 +26,10 @@ func newVerifyCommand(e *env) *cobra.Command {
 The secret is never displayed or saved.`,
 		Example: `  vaultshare verify share-1.vss
   vaultshare verify payload.vsb share-1.vss share-2.vss
+  vaultshare verify --folder ./files
   vaultshare verify --payload payload.vsb --share share-1.vss --share share-2.vss`,
 		RunE: func(_ *cobra.Command, args []string) error {
-			if len(args) == 0 && s.payload == "" && len(s.shares) == 0 {
+			if len(args) == 0 && s.folder == "" && s.payload == "" && len(s.shares) == 0 {
 				if !e.interactive {
 					return usageError("no files to verify")
 				}
@@ -43,7 +44,7 @@ The secret is never displayed or saved.`,
 				e.note("Return every Share to its place, and delete any copies made for this check.")
 				return nil
 			}
-			payload, shares, err := loadMixed(s, args)
+			payload, shares, err := e.loadMixed(s, args)
 			if err != nil {
 				return err
 			}
@@ -55,14 +56,15 @@ The secret is never displayed or saved.`,
 }
 
 // loadMixed loads files whose type may be unknown.
-func loadMixed(s sources, paths []string) (*bundle.Payload, []recovery.NamedShare, error) {
+func (e *env) loadMixed(s sources, paths []string) (*bundle.Payload, []recovery.NamedShare, error) {
 	var payload *bundle.Payload
-	if s.payload != "" {
-		p, err := recovery.LoadPayload(s.payload)
+	var found *recovery.Folder
+	if s.payload != "" || s.folder != "" {
+		p, folder, err := e.loadPayload(s)
 		if err != nil {
 			return nil, nil, err
 		}
-		payload = &p
+		payload, found = &p, folder
 	}
 	shares, err := recovery.LoadShares(s.shares)
 	if err != nil {
@@ -80,6 +82,9 @@ func loadMixed(s sources, paths []string) (*bundle.Payload, []recovery.NamedShar
 		default:
 			payload = p
 		}
+	}
+	if found != nil {
+		shares = e.addFound(*payload, shares, found)
 	}
 	return payload, shares, nil
 }
@@ -153,12 +158,12 @@ still find the Payload and enough Shares, and whether they work.`,
 			}
 			e.note("This is a practice run. The secret will not be shown or saved.\n")
 			e.note("Step 1. Find the Payload. It is the file that ends in .vsb.")
-			payload, err := e.loadPayload("")
+			payload, found, err := e.loadPayload(sources{})
 			if err != nil {
 				return err
 			}
 			e.note("\nStep 2. Collect %d of the %d Shares. They end in .vss.", payload.Threshold, payload.TotalShares)
-			shares, err := e.askShares(payload, nil, true)
+			shares, err := e.askShares(payload, e.addFound(payload, nil, found), true)
 			if err != nil {
 				return err
 			}
