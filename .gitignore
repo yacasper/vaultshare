@@ -22,3 +22,6 @@
 # Local knowledge graph
 graphify-out/
 .graphifyignore
+
+# Recovery bundles created while trying the program
+/vaultshare-*/

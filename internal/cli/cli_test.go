@@ -657,7 +657,7 @@ func TestMenuShowsVersion(t *testing.T) {
 	old := version
 	t.Cleanup(func() { version = old })
 	version = "v1.2.3"
-	chat([]string{"7"}).check(t, ExitOK, "", "VAULTSHARE v1.2.3\n")
+	chat([]string{"7"}).check(t, ExitOK, "", "  7. Exit\n\nVersion 1.2.3\n\nSelect option: ")
 }
 
 func TestMenu(t *testing.T) {

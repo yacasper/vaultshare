@@ -67,17 +67,18 @@ func (e *env) menu() error {
 		{"Create Recovery Bundle", "encrypt a secret and split the key", "split"},
 		{"Recover Secret", "open a bundle with enough Shares", "combine"},
 		{"Check Bundle", "test your files without showing the secret", "verify"},
-		{"Refresh Bundle", "replace all Shares, for example if one is lost", "refresh"},
+		{"Refresh Bundle", "replace all Shares, for example a lost one", "refresh"},
 		{"Inspect File", "show what a file is", "inspect"},
 		{"Generate Random Secret", "create a strong password", "generate"},
 		{"Exit", "", ""},
 	}
 	e.clear()
 	for {
-		e.note("\nVAULTSHARE %s\nSecure Secret Recovery\n\nWhat would you like to do?\n", currentVersion())
+		e.note("\nVAULTSHARE\nSecure Secret Recovery\n\nWhat would you like to do?\n")
 		for i, item := range items {
 			e.note("%s", strings.TrimRight(fmt.Sprintf("  %d. %-28s%s", i+1, item.title, item.about), " "))
 		}
+		e.note("\nVersion %s", strings.TrimPrefix(currentVersion(), "v"))
 		answer, err := e.ask("\nSelect option", "")
 		if errors.Is(err, errCancelled) {
 			return nil
