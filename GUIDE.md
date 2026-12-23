@@ -74,7 +74,8 @@ brew install yacasper/tap/vaultshare
 
 - **Windows on an ARM processor:** take the file that ends in `windows_arm64.exe`.
 - **Without Homebrew:** download the archive for your system from the releases page and
-  unpack it. `darwin` means macOS, which may block a program downloaded with a browser.
+  unpack it. For a Mac with an Apple chip, take `macos_arm64`; for an Intel Mac,
+  `macos_amd64`. macOS may block a program downloaded with a browser.
 - **Check a download:** this command of the [GitHub CLI](https://cli.github.com) proves
   that GitHub built the file from the published code:
 
