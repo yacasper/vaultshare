@@ -15,6 +15,7 @@ of three people, for example, can recover the secret together, but nobody can do
 - **For passwords and files** of up to 100 MiB: a master password, recovery codes, keys or
   a password database.
 - **Offline.** No account, no server, no network code.
+- **On USB drives and on paper.** Every holder can also get a printed card with QR codes.
 - **For everyone.** A menu asks simple questions, and every holder gets a short guide.
 - **Free and open source,** for macOS, Windows and Linux.
 
@@ -77,22 +78,24 @@ Start `vaultshare` and press the number of what you want to do:
 ```
 
 A new bundle contains the **Payload**, which is the encrypted secret, and the **Shares**.
-VaultShare can sort them into one folder for the USB drive of every holder:
+VaultShare sorts them into one folder for the USB drive of every holder:
 
 ```text
 vaultshare-output/
-  payload.vsb                                    your own copy
-  usb-1/  payload.vsb  share-1.vss  README.txt   for the first holder
-  usb-2/  payload.vsb  share-2.vss  README.txt   for the second holder
-  usb-3/  payload.vsb  share-3.vss  README.txt   for the third holder
+  payload.vsb  payload-card.html                            your own copy
+  usb-1/  payload.vsb  share-1.vss  card.html  README.txt   for the first holder
+  usb-2/  payload.vsb  share-2.vss  card.html  README.txt   for the second holder
+  usb-3/  payload.vsb  share-3.vss  card.html  README.txt   for the third holder
 ```
 
-It can also add **cards with QR codes to print**, because paper outlives USB drives. For a
-password or another short text, the cards alone are enough to recover the secret.
+The **cards** are pages with QR codes to print, in case a drive fails. A password can be
+recovered from paper alone.
 
-**The [guide](GUIDE.md) explains every step with pictures:** how to create a backup, hand
-out the files, recover the secret and keep the backup working. It needs no technical
-background, so you can also give it to the holders.
+**To recover the secret,** drag the drives into the window one after another, or scan the
+cards and paste the text.
+
+**The [guide](GUIDE.md) explains every step with pictures.** It needs no technical background,
+so you can also give it to the holders.
 
 ### Commands
 
@@ -100,7 +103,7 @@ Every menu item is also a command:
 
 | Command | What it does |
 |---|---|
-| `vaultshare split` | Encrypt a secret and create the Shares. `--usb` prepares the folders, `--cards` adds pages with QR codes to print |
+| `vaultshare split` | Encrypt a secret and create the Shares. `--usb` prepares the folders, `--cards` adds the cards |
 | `vaultshare combine` | Recover the secret. `--folder` finds the files in a folder |
 | `vaultshare verify` | Check files without showing the secret |
 | `vaultshare drill` | Practice a recovery step by step, without showing the secret |

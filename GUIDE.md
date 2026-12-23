@@ -33,43 +33,51 @@ With fewer Shares, nobody can open it.
 
 ## 🔓 Recover a secret
 
+You need one Payload and enough Shares, on USB drives or on printed cards. You can mix both.
+If you do not know how many Shares are enough, start anyway: VaultShare tells you.
+
+1. Meet at a computer that you all trust. Do not send files, texts or photos of cards by
+   e-mail or chat.
+2. [Install VaultShare](#-install-vaultshare), start it and press `2` (Recover Secret).
+3. Give it the [drives](#-from-usb-drives) or the [cards](#-from-printed-cards).
+4. Get the secret:
+   - **A text** is shown after you type `yes`. Write it down, then press Enter to hide it.
+   - **A file** is saved in the current folder when you press Enter. You can also type
+     another name.
+5. Delete everything that you copied to the computer or phone.
+
+### 💾 From USB drives
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/guide-recover-dark.png">
-  <img src="assets/guide-recover-light.png" alt="Two holders bring their USB drives. On a trusted computer, type 2 in VaultShare and drag in each drive, or one folder with all files. VaultShare finds the files and gives the secret back. Then delete any copied files.">
+  <img src="assets/guide-recover-light.png" alt="Two holders bring their USB drives. On a trusted computer, type 2 in VaultShare and drag in one drive after the other. VaultShare gives the secret back. Then delete any copied files.">
 </picture>
 
-You need one Payload and enough Shares. If you do not know how many are enough, start
-anyway: VaultShare tells you after you give it the Payload.
+Drag the first drive into the window and press Enter. VaultShare finds the files on it and
+asks for the next drive if it needs more Shares.
 
-1. Meet at a computer that you all trust. Do not send the files by e-mail or chat, where
-   someone could collect them.
-2. [Install VaultShare](#-install-vaultshare) and start it.
-3. Press `2` (Recover Secret).
-4. Drag the first USB drive into the window and press Enter. VaultShare finds the files on
-   it and asks for the next drive if it needs more Shares.
-5. Get the secret:
-   - **A text** is shown after you type `yes`. Write it down, then press Enter to hide it.
-   - **A file** is saved in the current folder under its original name when you press
-     Enter. You can also type another name.
-6. If you copied any files to the computer, delete them.
+You can also drag in a single file, or a folder with the files of all holders.
 
-Instead of a drive, you can drag in a single file or a folder with all files. VaultShare
-looks in the folder and in the folders directly inside it, but no deeper.
+### 📄 From printed cards
 
-### 🖨️ Recover from printed cards
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/guide-recover-cards-dark.png">
+  <img src="assets/guide-recover-cards-light.png" alt="Two holders bring their printed cards. Scan the Payload code from one card and the Share code from each card. In VaultShare, type 2, paste each text and press Enter. VaultShare gives the secret back. With a phone, copy the text and never search for it.">
+</picture>
 
-If a drive no longer works, use the QR codes on the card. Choose Recover Secret as above, then
-scan the **Payload** code of one card, paste its text into VaultShare and press Enter. Do the
-same with the **Your Share** code of each card. You can mix cards and drives.
+First scan the **Payload** code of one card, then the **Your Share** code of each card. Paste
+every text into VaultShare and press Enter.
 
-- **With a USB QR scanner:** it types the text into VaultShare by itself. This is the safest way.
-- **With a phone:** turn on airplane mode, scan the code and **copy** the text. Never tap
-  *Search* or *Open*: that sends the text to the internet. Move the text to the computer by
-  cable, then delete it from the phone. Do not scan all cards with the same phone.
-- **Without a scanner:** the text of the Share is printed next to its code, so you can type it.
+- **With a USB QR scanner,** which types the text by itself, you do not need to paste. This is
+  the safest way.
+- **With a phone,** turn off the internet and **copy** the text. Do not tap *Search* or
+  *Open*: that would send it to the internet. Move it to the computer by cable or AirDrop. If
+  you can, use a different phone for each card.
+- **If a code is damaged,** type the text that is printed next to the Share. The Payload is
+  the same on every card, so take it from another one.
 
-If the card says that the Payload is not on it, you also need the file `payload.vsb` or the
-card with the Payload.
+If a card says that the Payload is not on it, you also need the `payload.vsb` file or the card
+with the Payload.
 
 ## 📦 Install VaultShare
 
@@ -105,23 +113,21 @@ brew install yacasper/tap/vaultshare
 
 ## 🔐 Back up a secret
 
-Start VaultShare, press `1` (Create Recovery Bundle) and answer the questions:
+First choose [who can open the secret](#-hand-out-the-files). Then start VaultShare, press `1`
+(Create Recovery Bundle) and answer the questions:
 
 | Question | Answer |
 |---|---|
-| What to back up | A text, such as a password, or a file of up to 100 MiB. Drag the file into the window, or type its path with the help of the Tab key |
+| What to back up | A text, such as a password, or a file of up to 100 MiB, which you can drag into the window |
 | Number of Shares, and how many are needed | Two of three suits most families: one Share may get lost |
 | Output directory | A new folder for the files |
-| Folders for USB drives | `yes` for option 1 below, `no` for option 2 |
-| Cards with QR codes | `yes` to get pages that you can print, see [below](#%EF%B8%8F-print-the-cards) |
+| A folder for every USB drive | `yes` for option 1, `no` for option 2 |
+| Cards with QR codes | `yes`. Paper still works when a USB drive has failed |
 | The secret, if it is a text | Type it twice. It stays hidden |
 
-Then [hand out the files](#-hand-out-the-files). Keep the secret somewhere else too until
-you have recovered it once on another computer.
+Keep the secret somewhere else too until you have recovered it once on another computer.
 
 ## 🤝 Hand out the files
-
-Decide who should be able to open the secret without you.
 
 ### 👥 Option 1: the holders can open it without you
 
@@ -129,14 +135,15 @@ This is the simplest way and suits most families.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/guide-hand-out-together-dark.png">
-  <img src="assets/guide-hand-out-together-light.png" alt="VaultShare prepares the folders usb-1, usb-2 and usb-3. Each holds the Payload, one Share and README.txt, and goes to a different holder. You keep one more copy of the Payload. Any two holders can recover the secret, even without you. One holder alone cannot open anything.">
+  <img src="assets/guide-hand-out-together-light.png" alt="VaultShare prepares the folders usb-1, usb-2 and usb-3. Each holds the Payload, one Share, a card to print and README.txt, and goes to a different holder. You keep one more copy of the Payload. Any two holders can recover the secret, even without you. One holder alone cannot open anything.">
 </picture>
 
 1. Copy the content of each `usb-` folder to its own USB drive.
 2. Add VaultShare for Windows and macOS to every drive, so that nobody has to look for it
    in ten years.
-3. Give each drive to a different person.
-4. Keep the `payload.vsb` that lies next to the folders yourself, as a spare copy.
+3. Print the `card.html` of every folder.
+4. Give each drive and its card to a different person.
+5. Keep `payload.vsb`, or its printed `payload-card.html`, yourself as a spare copy.
 
 ### 🏦 Option 2: the holders also need a Payload from a safe place
 
@@ -147,33 +154,27 @@ Choose this if the holders should not be able to act before the time comes.
   <img src="assets/guide-hand-out-apart-light.png" alt="Each of the three holders gets one Share. One copy of the Payload is in a bank safe deposit box, another with a notary or your will. Two holders and a Payload recover the secret. All holders without a Payload cannot recover anything.">
 </picture>
 
-1. Give each holder one Share, together with VaultShare for Windows and macOS.
-2. Put the Payload in **at least two** safe places. If every copy is lost, the Shares are
-   useless.
+1. Give each holder one Share, its printed card (`card-1.html` for `share-1.vss`), and
+   VaultShare for Windows and macOS.
+2. Put `payload.vsb` and its printed `payload-card.html` in **at least two** safe places. If
+   every copy is lost, the Shares are useless.
 3. Tell the holders where the Payload is.
 
-### 🖨️ Print the cards
+### 🖨️ Printing the cards
 
-A USB drive may fail within a few years, while paper lasts for decades. If you chose cards,
-open them in a browser and print them at 100% size, one page each:
+Open a card in a browser and print it at 100% size on **your own printer**: one in a shop or
+office may keep a copy. Then scan it once to see that it is readable.
 
-| Card | For |
-|---|---|
-| `card.html` in every `usb-` folder | The holder of this drive. It has the Share and the Payload |
-| `card-1.html`, `card-2.html` and so on | The holders in option 2. They have only the Share |
-| `payload-card.html` | You, or the place where the Payload is kept |
+A card is not locked. Whoever takes a photo of it has a copy of the Share.
 
-- **Treat a card like the Share itself.** Whoever photographs it has a copy.
-- **Use your own printer.** Printers in shops and offices may keep a copy.
-- **Scan every printed card once** to see that it is readable, and check it with Check Bundle.
-- The Payload fits on a card only if the secret is short, such as a password. Otherwise the
-  card says that `payload.vsb` is needed too.
+Only a short secret, such as a password, fits on a card. For a file or a long text, the cards
+hold just the Shares, and recovery also needs `payload.vsb`.
 
 ### ✅ In both cases
 
-- **Delete the Shares and their cards from your computer** once they are handed out.
-- Make sure that the holders know each other, but **do not put a list of them on the
-  drives**. A finder would know where to look for the other Shares.
+- **Delete the Shares and cards from your computer** once they are handed out.
+- Make sure that the holders know each other, but **do not put a list of them on the drives
+  or cards**. A finder would know where to look for the other Shares.
 
 ## 🔄 Keep the backup working
 
@@ -183,7 +184,9 @@ open them in a browser and print them at 100% size, one page each:
 </picture>
 
 **The yearly check** needs the Payload and enough Shares to be complete. A holder can also
-check a single drive: VaultShare then tests that the Share belongs to the Payload.
+check a single drive or card: VaultShare then tests that the Share belongs to the Payload.
+Press `3` (Check Bundle) and give it the files or codes as for a recovery. The secret is not
+shown.
 
 **A refresh** creates a new Payload and new Shares for the same secret. It cannot switch
 off the old files:
@@ -193,7 +196,7 @@ off the old files:
   <img src="assets/guide-refresh-light.png" alt="After a refresh, the new Payload with two new Shares recovers the secret. The new Payload with two old Shares is refused. The old Payload with two old Shares still recovers the secret, so destroy all old files.">
 </picture>
 
-That is why you must destroy every old Payload and Share after a refresh. If you cannot be
+That is why you must destroy every old Payload, Share and card after a refresh. If you cannot be
 sure that they are gone, or you no longer trust a holder, only changing the secret itself
 helps.
 
@@ -205,8 +208,9 @@ helps.
 | `share does not match the payload` | This Share is damaged or belongs to another bundle. Try a different one. If all are refused, try another Payload |
 | `authentication failed` | The Payload is damaged. Try another copy of it |
 | `unsupported format` | Install a newer version of VaultShare |
-| `contains no usable Payload` | The folder has no `.vsb` file, or it is damaged. Choose another folder or drive |
+| `contains no usable Payload` | The folder has no `.vsb` file, or the file is damaged. Try another drive |
 | `contains different Payloads` | The folder holds files of several bundles. Drag in the right `.vsb` file first, then the folder |
+| `pasted text: ...` | The text is incomplete or from the wrong code. Copy all of it, and start with the Payload |
 | `file already exists` | Choose another folder or file name |
 
 Without the Payload and enough Shares, nobody can recover the secret, not even the author
