@@ -27,10 +27,28 @@ of three people, for example, can recover the secret together, but nobody can do
 brew install yacasper/tap/vaultshare
 ```
 
+Then type `vaultshare` in the terminal to start it.
+
 **Windows:** download the file that ends in `windows_amd64.exe` from the
 [latest release](https://github.com/yacasper/vaultshare/releases/latest) and double-click
 it. If Windows says that it protected your PC, click **More info**, then **Run anyway**:
 the file has no paid signature.
+
+<details>
+<summary>Other ways to install, and how to check a download</summary>
+
+- **Without Homebrew:** download the archive for your system from the
+  [latest release](https://github.com/yacasper/vaultshare/releases/latest). On a Mac, follow
+  [these steps](GUIDE.md#-on-a-mac-without-homebrew).
+- **ARM processor:** take a file with `arm64` in its name. This includes Macs with an Apple
+  chip.
+- **With Go 1.27 or later:**
+  `go install github.com/yacasper/vaultshare/cmd/vaultshare@latest`
+- **Check a download:** `gh attestation verify <file> --repo yacasper/vaultshare` proves
+  that GitHub built the file from this code. It needs the
+  [GitHub CLI](https://cli.github.com).
+
+</details>
 
 ### Update
 
@@ -47,25 +65,9 @@ one.
 To see your version, look below the menu or run `vaultshare version`. Your backups
 stay as they are: a new version opens the files of older releases.
 
-### Other options
-
-<details>
-<summary>Other ways to install, and how to check a download</summary>
-
-- **Without Homebrew:** download the archive for your system from the
-  [latest release](https://github.com/yacasper/vaultshare/releases/latest). For an ARM
-  processor, take a file with `arm64` in its name.
-- **With Go 1.27 or later:**
-  `go install github.com/yacasper/vaultshare/cmd/vaultshare@latest`
-- **Check a download:** `gh attestation verify <file> --repo yacasper/vaultshare` proves
-  that GitHub built the file from this code. It needs the
-  [GitHub CLI](https://cli.github.com).
-
-</details>
-
 ## 🚀 Usage
 
-Start `vaultshare` and press the number of what you want to do:
+Start VaultShare and press the number of what you want to do:
 
 ```text
   1. Create Recovery Bundle      encrypt a secret and split the key
@@ -77,8 +79,8 @@ Start `vaultshare` and press the number of what you want to do:
   7. Exit
 ```
 
-A new backup is called a bundle. VaultShare prepares a folder for the USB drive of every
-holder, and a copy for you:
+A backup is called a bundle, and the people who keep its Shares are the holders. VaultShare
+prepares a folder for the USB drive of every holder, and a copy for you:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/guide-files-dark.png">
@@ -130,8 +132,8 @@ lists the exit codes.
 **Know the limits:**
 
 - Whoever has the Payload and enough Shares has the secret.
-- If the Payload or too many Shares are lost, nobody can recover it. Keep several copies of
-  the Payload and check your files once a year.
+- If every copy of the Payload or too many Shares are lost, nobody can recover it. Keep
+  several copies of the Payload and check your files once a year.
 - Malware on your computer can read a secret while you type or recover it.
 
 [SECURITY.md](SECURITY.md) has the full list and explains how to report a vulnerability.

@@ -1,7 +1,7 @@
 # VaultShare Guide
 
-This guide needs no technical background. **Did someone leave you files?** Go straight to
-[Recover a secret](#-recover-a-secret).
+This guide needs no technical background. **Did someone give you a USB drive or a card?** Go
+straight to [Recover a secret](#-recover-a-secret).
 
 - 💡 [How it works](#-how-it-works)
 - 🔓 [Recover a secret](#-recover-a-secret)
@@ -42,9 +42,9 @@ If you do not know how many Shares are enough, start anyway: VaultShare tells yo
 3. Give it the [drives](#-from-usb-drives) or the [cards](#-from-printed-cards).
 4. Get the secret:
    - **A text** is shown after you type `yes`. Write it down, then press Enter to hide it.
-   - **A file** is saved in the current folder when you press Enter. You can also type
-     another name.
-5. Delete everything that you copied to the computer or phone.
+   - **A file** is saved under its original name when you press Enter.
+     [Where is it?](#-where-are-my-files) It is no longer encrypted, so keep it safe.
+5. Delete all copies of Shares, Payloads and scanned texts from the computer and the phones.
 
 ### 💾 From USB drives
 
@@ -76,27 +76,40 @@ with the Payload.
 
 ## 📦 Install VaultShare
 
-VaultShare works without the internet. You need a connection only to download it.
+Is VaultShare already on your USB drive? Then you need no download and no internet. On Windows,
+copy the `.exe` file to the computer and double-click it there. On a Mac, follow
+[these steps](#-on-a-mac-without-homebrew).
 
 **Windows.** Download the file that ends in `windows_amd64.exe` from the
-[releases page](https://github.com/yacasper/vaultshare/releases) and double-click it. If
-Windows says that it protected your PC, click **More info**, then **Run anyway**: the file
+[latest release](https://github.com/yacasper/vaultshare/releases/latest) and double-click it.
+If Windows says that it protected your PC, click **More info**, then **Run anyway**: the file
 has no paid signature.
 
-**macOS and Linux.** Install it with [Homebrew](https://brew.sh), then type
-`vaultshare` in the terminal:
+**macOS and Linux.** If you use [Homebrew](https://brew.sh), run this command in the terminal,
+then type `vaultshare` to start:
 
 ```bash
 brew install yacasper/tap/vaultshare
 ```
 
-<details>
-<summary>Other ways to install, and how to check a download</summary>
+### 🍏 On a Mac without Homebrew
 
-- **Windows on an ARM processor:** take the file that ends in `windows_arm64.exe`.
-- **Without Homebrew:** download the archive for your system from the releases page and
-  unpack it. For a Mac with an Apple chip, take `macos_arm64`; for an Intel Mac,
-  `macos_amd64`. macOS may block a program downloaded with a browser.
+1. Take the file for your Mac from the USB drive or the
+   [latest release](https://github.com/yacasper/vaultshare/releases/latest):
+   `macos_arm64.tar.gz` for an Apple chip (M1 or newer), `macos_amd64.tar.gz` for an Intel
+   processor. **Apple menu → About This Mac** shows which one you have.
+2. Copy it to the Mac and double-click it to unpack it.
+3. Open the **Terminal** app, drag the unpacked file `vaultshare` into its window and press
+   Enter.
+4. If macOS blocks the program, do not move it to the Trash. Open **System Settings → Privacy
+   & Security**, click **Open Anyway**, and repeat step 3.
+
+<details>
+<summary>Linux without Homebrew, ARM processors, and how to check a download</summary>
+
+- **Linux without Homebrew:** download the file that ends in `linux_amd64.tar.gz`, unpack it
+  and run `./vaultshare` in the terminal.
+- **Windows or Linux on an ARM processor:** take the file with `arm64` in its name.
 - **Check a download:** this command of the [GitHub CLI](https://cli.github.com) proves
   that GitHub built the file from the published code:
 
@@ -108,25 +121,40 @@ brew install yacasper/tap/vaultshare
 
 ## 🔐 Back up a secret
 
-First choose [who can open the secret](#-hand-out-the-files). Then start VaultShare, press `1`
-(Create Recovery Bundle) and answer the questions:
+First decide who can open the secret:
+
+- [Option 1](#-option-1-the-holders-can-open-it-without-you): enough holders together, at any
+  time. This is the simplest way and suits most families.
+- [Option 2](#-option-2-the-holders-also-need-a-payload-from-a-safe-place): the holders, but
+  only with a file from a safe place, such as a bank.
+
+Then start VaultShare, press `1` (Create Recovery Bundle) and answer the questions. Press Enter
+to accept the answer in square brackets.
 
 | Question | Answer |
 |---|---|
 | What to back up | A text, such as a password, or a file of up to 100 MiB, which you can drag into the window |
-| Number of Shares, and how many are needed | Two of three suits most families: one Share may get lost |
-| Output directory | A new folder for the files |
+| Number of Shares | One for every holder. `3` suits most families |
+| Recovery threshold | How many Shares are needed. With `2` of 3, one Share may get lost. A higher number is safer against misuse, but fewer Shares may get lost |
+| Output directory | The folder for the new files. Press Enter for `vaultshare-output` |
 | A folder for every USB drive | `yes` for option 1, `no` for option 2 |
 | Cards with QR codes | `yes`. Paper still works when a USB drive has failed |
 | The secret, if it is a text | Type it twice. It stays hidden |
 
-Keep the secret somewhere else too until you have recovered it once on another computer.
+**Test the backup** before you rely on it: recover the secret once on another computer. Until
+then, keep the secret somewhere else too.
+
+### 📂 Where are my files?
+
+- **Windows:** next to the `.exe` file that you started.
+- **macOS and Linux:** in the folder where the terminal was opened, usually your home folder.
+
+To choose another place for a new backup, drag an empty folder into the window when VaultShare
+asks for the output directory.
 
 ## 🤝 Hand out the files
 
 ### 👥 Option 1: the holders can open it without you
-
-This is the simplest way and suits most families.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/guide-option-1-dark.png">
@@ -134,8 +162,9 @@ This is the simplest way and suits most families.
 </picture>
 
 1. Copy the content of each `usb-` folder to its own USB drive.
-2. Add VaultShare for Windows and macOS to every drive, so that nobody has to look for it
-   in ten years.
+2. Add VaultShare to every drive, so that nobody has to look for it in ten years. Copy these
+   three files from the [latest release](https://github.com/yacasper/vaultshare/releases/latest):
+   `windows_amd64.exe`, `macos_arm64.tar.gz` and `macos_amd64.tar.gz`.
 3. Print the `card.html` of every folder.
 4. Give each drive and its card to a different person.
 5. Keep `payload.vsb`, or its printed `payload-card.html`, yourself as a spare copy.
@@ -149,8 +178,10 @@ Choose this if the holders should not be able to act before the time comes.
   <img src="assets/guide-option-2-light.png" alt="Each of the three holders gets one Share. One copy of the Payload is in a bank safe deposit box, another with a notary or your will. Two holders and a Payload recover the secret. All holders without a Payload cannot recover anything.">
 </picture>
 
-1. Give each holder one Share, its printed card (`card-1.html` for `share-1.vss`), and
-   VaultShare for Windows and macOS.
+When VaultShare asks about folders for USB drives, answer `no`. Then:
+
+1. Give each holder a USB drive with one Share and VaultShare (the three files from option 1),
+   and the printed card of that Share: `card-1.html` belongs to `share-1.vss`.
 2. Put `payload.vsb` and its printed `payload-card.html` in **at least two** safe places. If
    every copy is lost, the Shares are useless.
 3. Tell the holders where the Payload is.
@@ -178,22 +209,31 @@ hold just the Shares, and recovery also needs `payload.vsb`.
   <img src="assets/guide-maintain-light.png" alt="A year has passed: check the bundle. A Share is lost or a holder leaves on good terms: refresh the bundle. You no longer trust a holder: change the secret itself and create a new bundle. The secret has changed: create a new bundle.">
 </picture>
 
-**The yearly check** needs the Payload and enough Shares to be complete. A holder can also
-check a single drive or card: VaultShare then tests that the Share belongs to the Payload.
-Press `3` (Check Bundle) and give it the files or codes as for a recovery. The secret is not
-shown.
+### 🔍 The yearly check
 
-**A refresh** creates a new Payload and new Shares for the same secret. It cannot switch
-off the old files:
+Press `3` (Check Bundle) and give VaultShare the drives or cards as for a recovery. The secret is
+not shown.
+
+- **With the Payload and enough Shares,** it proves that the secret can be recovered.
+- **With only one drive or card that includes the Payload,** a holder can check that it is
+  readable and that its Share belongs to the Payload. Press Enter when VaultShare asks for the
+  next Share.
+
+### ♻️ A refresh
+
+A refresh creates a new Payload and new Shares for the same secret. Bring the Payload and enough
+old Shares, press `4` (Refresh Bundle) and answer the questions as for a new backup. Then hand
+out the new files.
+
+The old files still work together:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/guide-refresh-dark.png">
   <img src="assets/guide-refresh-light.png" alt="After a refresh, the new Payload with two new Shares recovers the secret. The new Payload with two old Shares is refused. The old Payload with two old Shares still recovers the secret, so destroy all old files.">
 </picture>
 
-That is why you must destroy every old Payload, Share and card after a refresh. If you cannot be
-sure that they are gone, or you no longer trust a holder, only changing the secret itself
-helps.
+So destroy every old Payload, Share and card. If you cannot be sure that they are gone, or you no
+longer trust a holder, change the secret itself, such as the password, and create a new bundle.
 
 ## 🆘 Problems
 
@@ -201,6 +241,7 @@ helps.
 |---|---|
 | `not enough shares` | Find another Share of the same bundle |
 | `share does not match the payload` | This Share is damaged or belongs to another bundle. Try a different one. If all are refused, try another Payload |
+| `invalid data` | The file is damaged or is not a VaultShare file. Try another copy, or the printed card |
 | `authentication failed` | The Payload is damaged. Try another copy of it |
 | `unsupported format` | Install a newer version of VaultShare |
 | `contains no usable Payload` | The folder has no `.vsb` file, or the file is damaged. Try another drive |
