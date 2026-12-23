@@ -67,7 +67,7 @@ func (e *env) menu() error {
 		{"Create Recovery Bundle", "encrypt a secret and split the key", "split"},
 		{"Recover Secret", "open a bundle with enough Shares", "combine"},
 		{"Check Bundle", "test your files without showing the secret", "verify"},
-		{"Refresh Bundle", "replace all Shares, for example a lost one", "refresh"},
+		{"Refresh Bundle", "replace all Shares, for example if one is lost", "refresh"},
 		{"Inspect File", "show what a file is", "inspect"},
 		{"Generate Random Secret", "create a strong password", "generate"},
 		{"Exit", "", ""},
