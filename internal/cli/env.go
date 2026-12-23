@@ -15,6 +15,7 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
 	"github.com/yacasper/vaultshare/internal/crypto"
@@ -73,6 +74,9 @@ func Run(args []string) int {
 		<-signals
 		interrupt()
 	}()
+
+	// Cobra would refuse to start after a double-click in Windows Explorer.
+	cobra.MousetrapHelpText = ""
 
 	disableCoreDumps()
 	stdin, stderr := int(os.Stdin.Fd()), int(os.Stderr.Fd())
