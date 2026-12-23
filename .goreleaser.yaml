@@ -44,9 +44,6 @@ archives:
 checksum:
   name_template: checksums.txt
 
-sboms:
-  - artifacts: archive
-
 changelog:
   sort: asc
   filters:
@@ -55,9 +52,17 @@ changelog:
 release:
   prerelease: auto
   header: |
-    New here? The [guide](https://github.com/yacasper/vaultshare/blob/{{ .Tag }}/GUIDE.md) explains installation and recovery step by step.
+    ## Which file do I need?
 
-    On Windows, download the `.exe` that ends in `windows_amd64.exe`.
+    | Your computer | What to do |
+    |---|---|
+    | Windows | Download [vaultshare_{{ .Version }}_windows_amd64.exe](https://github.com/yacasper/vaultshare/releases/download/{{ .Tag }}/vaultshare_{{ .Version }}_windows_amd64.exe) and open it |
+    | macOS | Run `brew install yacasper/tap/vaultshare{{ if .Prerelease }}-rc{{ end }}` |
+    | Linux | Run the same `brew` command, or download [vaultshare_{{ .Version }}_linux_amd64.tar.gz](https://github.com/yacasper/vaultshare/releases/download/{{ .Tag }}/vaultshare_{{ .Version }}_linux_amd64.tar.gz) |
+
+    For Windows or Linux on an ARM processor, take the file with `arm64` in its name. You need only one file.
+
+    The [guide](https://github.com/yacasper/vaultshare/blob/{{ .Tag }}/GUIDE.md) explains installation and recovery step by step.
   footer: |
     Every file was built by GitHub Actions. To verify a download, run
     `gh attestation verify <file> --repo yacasper/vaultshare`.
