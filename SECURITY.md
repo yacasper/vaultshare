@@ -4,13 +4,13 @@ VaultShare is a personal project, shared as is. It uses standard algorithms from
 Go standard library and HashiCorp Vault, and it is tested by its author. There has
 been no independent audit, and none is planned. The code and the tests are open.
 
-## Reporting a vulnerability
+## 📣 Reporting a vulnerability
 
 Please do not publish details in an issue. Use
 [Report a vulnerability](https://github.com/yacasper/vaultshare/security/advisories/new)
 instead; only the maintainer can see such a report.
 
-## What VaultShare protects against
+## ✅ What VaultShare protects against
 
 - Fewer Shares than the threshold reveal nothing about the key.
 - The Payload without enough Shares does not reveal the secret.
@@ -18,7 +18,7 @@ instead; only the maintainer can see such a report.
 - An altered or foreign Share is detected and named, if the Payload is genuine.
 - The program contains no code that opens network connections.
 
-## What it does not protect against
+## 🚫 What it does not protect against
 
 - **Anyone with the Payload and enough Shares.** They can recover the secret.
 - **Malware or a keylogger** on the computer where the secret is typed or recovered.
@@ -28,7 +28,7 @@ instead; only the maintainer can see such a report.
   works. Destroy them, or change the secret if they may have been copied.
 - **Loss.** If the Payload or too many Shares are lost, nobody can recover the secret.
 
-## Known limits
+## 📌 Known limits
 
 - **Memory.** Keys, secrets and Shares are overwritten after use where possible.
   The Go runtime and the operating system may still keep copies, for example in swap.

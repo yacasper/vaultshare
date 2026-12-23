@@ -1,17 +1,17 @@
 # VaultShare Guide
 
 This guide needs no technical background. **Did someone leave you files?** Go straight to
-[Recover a secret](#recover-a-secret).
+[Recover a secret](#-recover-a-secret).
 
-- [How it works](#how-it-works)
-- [Recover a secret](#recover-a-secret)
-- [Install VaultShare](#install-vaultshare)
-- [Back up a secret](#back-up-a-secret)
-- [Hand out the files](#hand-out-the-files)
-- [Keep the backup working](#keep-the-backup-working)
-- [Problems](#problems)
+- 💡 [How it works](#-how-it-works)
+- 🔓 [Recover a secret](#-recover-a-secret)
+- 📦 [Install VaultShare](#-install-vaultshare)
+- 🔐 [Back up a secret](#-back-up-a-secret)
+- 🤝 [Hand out the files](#-hand-out-the-files)
+- 🔄 [Keep the backup working](#-keep-the-backup-working)
+- 🆘 [Problems](#-problems)
 
-## How it works
+## 💡 How it works
 
 VaultShare locks your secret, such as a password, in an encrypted file and splits the key
 to that file into parts.
@@ -31,7 +31,7 @@ to that file into parts.
 One rule follows from this: **whoever has the Payload and enough Shares has the secret.**
 With fewer Shares, nobody can open it.
 
-## Recover a secret
+## 🔓 Recover a secret
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/guide-recover-dark.png">
@@ -43,7 +43,7 @@ anyway: VaultShare tells you after you give it the Payload.
 
 1. Meet at a computer that you all trust. Do not send the files by e-mail or chat, where
    someone could collect them.
-2. [Install VaultShare](#install-vaultshare) and start it.
+2. [Install VaultShare](#-install-vaultshare) and start it.
 3. Copy one Payload and the Shares to a folder on the computer.
 4. Type `2` (Recover Secret) and press Enter.
 5. Drag the Payload into the window and press Enter. Do the same with each Share.
@@ -53,7 +53,7 @@ anyway: VaultShare tells you after you give it the Payload.
      Enter. You can also type another name.
 7. Delete the files you copied in step 3.
 
-## Install VaultShare
+## 📦 Install VaultShare
 
 VaultShare works without the internet. You need a connection only to download it.
 
@@ -84,7 +84,7 @@ brew install yacasper/tap/vaultshare
 
 </details>
 
-## Back up a secret
+## 🔐 Back up a secret
 
 Start VaultShare, type `1` (Create Recovery Bundle) and answer the questions:
 
@@ -96,14 +96,14 @@ Start VaultShare, type `1` (Create Recovery Bundle) and answer the questions:
 | Folders for USB drives | `yes` for option 1 below, `no` for option 2 |
 | The secret, if it is a text | Type it twice. It stays hidden |
 
-Then [hand out the files](#hand-out-the-files). Keep the secret somewhere else too until
+Then [hand out the files](#-hand-out-the-files). Keep the secret somewhere else too until
 you have recovered it once on another computer.
 
-## Hand out the files
+## 🤝 Hand out the files
 
 Decide who should be able to open the secret without you.
 
-### Option 1: the holders can open it without you
+### 👥 Option 1: the holders can open it without you
 
 This is the simplest way and suits most families.
 
@@ -118,7 +118,7 @@ This is the simplest way and suits most families.
 3. Give each drive to a different person.
 4. Keep the `payload.vsb` that lies next to the folders yourself, as a spare copy.
 
-### Option 2: the holders also need a Payload from a safe place
+### 🏦 Option 2: the holders also need a Payload from a safe place
 
 Choose this if the holders should not be able to act before the time comes.
 
@@ -132,13 +132,13 @@ Choose this if the holders should not be able to act before the time comes.
    useless.
 3. Tell the holders where the Payload is.
 
-### In both cases
+### ✅ In both cases
 
 - **Delete the Shares from your computer** once they are handed out.
 - Make sure that the holders know each other, but **do not put a list of them on the
   drives**. A finder would know where to look for the other Shares.
 
-## Keep the backup working
+## 🔄 Keep the backup working
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/guide-maintain-dark.png">
@@ -160,7 +160,7 @@ That is why you must destroy every old Payload and Share after a refresh. If you
 sure that they are gone, or you no longer trust a holder, only changing the secret itself
 helps.
 
-## Problems
+## 🆘 Problems
 
 | Message | What to do |
 |---|---|

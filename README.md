@@ -10,7 +10,7 @@ encrypted file and a set number of Shares, for example any two of three.
   <img src="assets/how-it-works-light.png" alt="How VaultShare works. Back up: VaultShare encrypts your secret on your computer and creates a Payload, which is the encrypted secret, and three Shares of the key for different people or places. Recover: the Payload and any two Shares give the secret back. The Payload with one Share stays locked.">
 </picture>
 
-## Install
+## 📦 Install
 
 The first release is being tested. Pre-releases are on the
 [releases page](https://github.com/yacasper/vaultshare/releases). To build from
@@ -23,7 +23,7 @@ go install github.com/yacasper/vaultshare/cmd/vaultshare@latest
 The [guide](GUIDE.md) explains installation and recovery step by step, without
 technical background.
 
-## Usage
+## 🚀 Usage
 
 Run `vaultshare` without arguments to open a menu, or use the commands directly:
 
@@ -46,7 +46,7 @@ Payload, one Share and a short guide.
 Anyone who has the Payload and enough Shares can recover the secret. If too few Shares
 remain, nobody can.
 
-## Security
+## 🔒 Security
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/security-dark.png">
@@ -75,7 +75,7 @@ As with any backup, do not rely on a single copy. Keep several copies of the Pay
 and run `vaultshare drill` from time to time. [SECURITY.md](SECURITY.md) lists what
 VaultShare does and does not protect against.
 
-## Development
+## 🔧 Development
 
 Go 1.27 or later is required.
 
@@ -84,7 +84,7 @@ make build     # build bin/vaultshare
 make -j check  # run tests, the linter and the vulnerability scan
 ```
 
-## License
+## 📄 License
 
 [Apache License 2.0](LICENSE). Licenses of the included components are in
 [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).
