@@ -31,10 +31,26 @@ brew install yacasper/tap/vaultshare
 it. If Windows says that it protected your PC, click **More info**, then **Run anyway**:
 the file has no paid signature.
 
-<details>
-<summary>Other ways to install, update or check a download</summary>
+### Update
 
-- **Update with Homebrew:** `brew update && brew upgrade yacasper/tap/vaultshare`
+**macOS and Linux:**
+
+```bash
+brew update && brew upgrade yacasper/tap/vaultshare
+```
+
+**Windows:** download the new `.exe` from the
+[latest release](https://github.com/yacasper/vaultshare/releases/latest) and delete the old
+one.
+
+To see your version, look below the menu or run `vaultshare version`. Your backups
+stay as they are: a new version opens the files of older releases.
+
+### Other options
+
+<details>
+<summary>Other ways to install, and how to check a download</summary>
+
 - **Without Homebrew:** download the archive for your system from the
   [latest release](https://github.com/yacasper/vaultshare/releases/latest). For an ARM
   processor, take a file with `arm64` in its name.
