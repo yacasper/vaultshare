@@ -121,6 +121,8 @@ lists the exit codes.
 This is a personal project. I made it for my own secrets and share it for free, as is. I
 checked it myself; there has been no independent audit, and none is planned.
 
+More about me and my projects: [alexbuilder.com](https://alexbuilder.com).
+
 ## 🔧 Development
 
 You need Go 1.27 or later.
