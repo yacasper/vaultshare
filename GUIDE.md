@@ -49,8 +49,8 @@ If you do not know how many Shares are enough, start anyway: VaultShare tells yo
 ### 💾 From USB drives
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/guide-recover-dark.png">
-  <img src="assets/guide-recover-light.png" alt="Two holders bring their USB drives. On a trusted computer, type 2 in VaultShare and drag in one drive after the other. VaultShare gives the secret back. Then delete any copied files.">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/guide-from-drives-dark.png">
+  <img src="assets/guide-from-drives-light.png" alt="Two holders bring their USB drives. On a trusted computer, type 2 in VaultShare and drag in one drive after the other. VaultShare gives the secret back. Then delete any copied files.">
 </picture>
 
 Press Enter after each drive. VaultShare finds the files by itself and stops asking when it has
@@ -59,8 +59,8 @@ enough Shares. You can also drag in a single file, or a folder with the files of
 ### 📄 From printed cards
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/guide-recover-cards-dark.png">
-  <img src="assets/guide-recover-cards-light.png" alt="Two holders bring their printed cards. Scan the Payload code from one card and the Share code from each card. In VaultShare, type 2, paste each text and press Enter. VaultShare gives the secret back. With a phone, copy the text and never search for it.">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/guide-from-cards-dark.png">
+  <img src="assets/guide-from-cards-light.png" alt="Two holders bring their printed cards. Scan the Payload code from one card and the Share code from each card. In VaultShare, type 2, paste each text and press Enter. VaultShare gives the secret back. With a phone, copy the text and never search for it.">
 </picture>
 
 - **With a USB QR scanner,** which types the text by itself, you do not need to paste. This is
@@ -129,8 +129,8 @@ Keep the secret somewhere else too until you have recovered it once on another c
 This is the simplest way and suits most families.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/guide-hand-out-together-dark.png">
-  <img src="assets/guide-hand-out-together-light.png" alt="VaultShare prepares the folders usb-1, usb-2 and usb-3. Each holds the Payload, one Share, a card to print and README.txt, and goes to a different holder. You keep one more copy of the Payload. Any two holders can recover the secret, even without you. One holder alone cannot open anything.">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/guide-option-1-dark.png">
+  <img src="assets/guide-option-1-light.png" alt="VaultShare prepares the folders usb-1, usb-2 and usb-3. Each holds the Payload, one Share, a card to print and README.txt, and goes to a different holder. You keep one more copy of the Payload. Any two holders can recover the secret, even without you. One holder alone cannot open anything.">
 </picture>
 
 1. Copy the content of each `usb-` folder to its own USB drive.
@@ -145,8 +145,8 @@ This is the simplest way and suits most families.
 Choose this if the holders should not be able to act before the time comes.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/guide-hand-out-apart-dark.png">
-  <img src="assets/guide-hand-out-apart-light.png" alt="Each of the three holders gets one Share. One copy of the Payload is in a bank safe deposit box, another with a notary or your will. Two holders and a Payload recover the secret. All holders without a Payload cannot recover anything.">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/guide-option-2-dark.png">
+  <img src="assets/guide-option-2-light.png" alt="Each of the three holders gets one Share. One copy of the Payload is in a bank safe deposit box, another with a notary or your will. Two holders and a Payload recover the secret. All holders without a Payload cannot recover anything.">
 </picture>
 
 1. Give each holder one Share, its printed card (`card-1.html` for `share-1.vss`), and
