@@ -58,7 +58,7 @@ release:
     | Your computer | What to do |
     |---|---|
     | Windows | Download [vaultshare_{{ .Version }}_windows_amd64.exe](https://github.com/yacasper/vaultshare/releases/download/{{ .Tag }}/vaultshare_{{ .Version }}_windows_amd64.exe) and open it |
-    | macOS | Run `brew install yacasper/tap/vaultshare{{ if .Prerelease }}-rc{{ end }}` |
+    | macOS | Run `brew install yacasper/tap/vaultshare{{ if .Prerelease }}-rc{{ end }}`, or download [vaultshare_{{ .Version }}_macos_arm64.tar.gz](https://github.com/yacasper/vaultshare/releases/download/{{ .Tag }}/vaultshare_{{ .Version }}_macos_arm64.tar.gz) for an Apple chip or [vaultshare_{{ .Version }}_macos_amd64.tar.gz](https://github.com/yacasper/vaultshare/releases/download/{{ .Tag }}/vaultshare_{{ .Version }}_macos_amd64.tar.gz) for an Intel processor and [follow these steps](https://github.com/yacasper/vaultshare/blob/{{ .Tag }}/GUIDE.md#-on-a-mac-without-homebrew) |
     | Linux | Run the same `brew` command, or download [vaultshare_{{ .Version }}_linux_amd64.tar.gz](https://github.com/yacasper/vaultshare/releases/download/{{ .Tag }}/vaultshare_{{ .Version }}_linux_amd64.tar.gz) |
 
     For Windows or Linux on an ARM processor, take the file with `arm64` in its name. You need only one file.
