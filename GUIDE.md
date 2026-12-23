@@ -62,8 +62,8 @@ VaultShare works without the internet. You need a connection only to download it
 Windows says that it protected your PC, click **More info**, then **Run anyway**: the file
 has no paid signature.
 
-**macOS and Linux.** Install it with [Homebrew](https://brew.sh), from version 0.1.0 on,
-then type `vaultshare` in the terminal:
+**macOS and Linux.** Install it with [Homebrew](https://brew.sh), then type
+`vaultshare` in the terminal:
 
 ```bash
 brew install yacasper/tap/vaultshare

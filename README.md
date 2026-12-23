@@ -1,50 +1,96 @@
 # VaultShare
 
-VaultShare is an offline command-line tool for backing up critical secrets, such
-as a password manager's master password. It encrypts the secret and splits the
-encryption key into Shares for people you trust. Recovering the secret takes the
-encrypted file and a set number of Shares, for example any two of three.
+**Back up your most important secret by splitting it among people you trust.**
+
+If you lose your master password, or something happens to you, who can open your password
+manager? Giving the password to one person is risky, and so is keeping it only in your
+head. VaultShare encrypts the secret and splits the key into parts, called Shares. Any two
+of three people, for example, can recover the secret together, but nobody can do it alone.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-dark.png">
   <img src="assets/how-it-works-light.png" alt="How VaultShare works. Back up: VaultShare encrypts your secret on your computer and creates a Payload, which is the encrypted secret, and three Shares of the key for different people or places. Recover: the Payload and any two Shares give the secret back. The Payload with one Share stays locked.">
 </picture>
 
+- **For passwords and files** of up to 100 MiB: a master password, recovery codes, keys or
+  a password database.
+- **Offline.** No account, no server, no network code.
+- **For everyone.** A menu asks simple questions, and every holder gets a short guide.
+- **Free and open source,** for macOS, Windows and Linux.
+
 ## 📦 Install
 
-The first release is being tested. Pre-releases are on the
-[releases page](https://github.com/yacasper/vaultshare/releases). To build from
-source, install Go 1.27 or later and run:
+**macOS and Linux,** with [Homebrew](https://brew.sh):
 
 ```bash
-go install github.com/yacasper/vaultshare/cmd/vaultshare@latest
+brew install yacasper/tap/vaultshare
 ```
 
-The [guide](GUIDE.md) explains installation and recovery step by step, without
-technical background.
+**Windows:** download the file that ends in `windows_amd64.exe` from the
+[latest release](https://github.com/yacasper/vaultshare/releases/latest) and double-click
+it. If Windows says that it protected your PC, click **More info**, then **Run anyway**:
+the file has no paid signature.
+
+<details>
+<summary>Other ways to install, update or check a download</summary>
+
+- **Update with Homebrew:** `brew update && brew upgrade yacasper/tap/vaultshare`
+- **Without Homebrew:** download the archive for your system from the
+  [latest release](https://github.com/yacasper/vaultshare/releases/latest). For an ARM
+  processor, take a file with `arm64` in its name.
+- **With Go 1.27 or later:**
+  `go install github.com/yacasper/vaultshare/cmd/vaultshare@latest`
+- **Check a download:** `gh attestation verify <file> --repo yacasper/vaultshare` proves
+  that GitHub built the file from this code. It needs the
+  [GitHub CLI](https://cli.github.com).
+
+</details>
 
 ## 🚀 Usage
 
-Run `vaultshare` without arguments to open a menu, or use the commands directly:
+Start `vaultshare` and choose what to do:
 
-```bash
-vaultshare split      # encrypt a secret and create the Shares
-vaultshare combine    # recover the secret
-vaultshare drill      # practice recovery without revealing the secret
-vaultshare verify     # check files, also in scripts
-vaultshare inspect    # show the metadata of a file
-vaultshare refresh    # replace a bundle, for example after removing a person
-vaultshare generate   # create a random secret
+```text
+  1. Create Recovery Bundle      encrypt a secret and split the key
+  2. Recover Secret              open a bundle with enough Shares
+  3. Check Bundle                test your files without showing the secret
+  4. Refresh Bundle              replace all Shares, for example if one is lost
+  5. Inspect File                show what a file is
+  6. Generate Random Secret      create a strong password
+  7. Exit
 ```
 
-`vaultshare <command> --help` explains every option, and `vaultshare --help` lists
-the exit codes.
+A new bundle contains the **Payload**, which is the encrypted secret, and the **Shares**.
+VaultShare can sort them into one folder for the USB drive of every holder:
 
-`vaultshare split --usb` prepares a folder for the USB drive of every holder, with the
-Payload, one Share and a short guide.
+```text
+vaultshare-output/
+  payload.vsb                                    your own copy
+  usb-1/  payload.vsb  share-1.vss  README.txt   for the first holder
+  usb-2/  payload.vsb  share-2.vss  README.txt   for the second holder
+  usb-3/  payload.vsb  share-3.vss  README.txt   for the third holder
+```
 
-Anyone who has the Payload and enough Shares can recover the secret. If too few Shares
-remain, nobody can.
+**The [guide](GUIDE.md) explains every step with pictures:** how to create a backup, hand
+out the files, recover the secret and keep the backup working. It needs no technical
+background, so you can also give it to the holders.
+
+### Commands
+
+Every menu item is also a command:
+
+| Command | What it does |
+|---|---|
+| `vaultshare split` | Encrypt a secret and create the Shares. `--usb` prepares the folders |
+| `vaultshare combine` | Recover the secret |
+| `vaultshare verify` | Check files without showing the secret |
+| `vaultshare drill` | Practice a recovery step by step, without showing the secret |
+| `vaultshare refresh` | Replace the Payload and all Shares |
+| `vaultshare inspect` | Show the metadata of a file |
+| `vaultshare generate` | Create a random secret |
+
+`vaultshare <command> --help` explains the options, also for scripts. `vaultshare --help`
+lists the exit codes.
 
 ## 🔒 Security
 
@@ -53,38 +99,38 @@ remain, nobody can.
   <img src="assets/security-light.png" alt="How VaultShare protects a secret. A random 256-bit key, used once, encrypts the secret with AES-256-GCM. The result is the Payload, which also holds a SHA-384 fingerprint of every Share. Shamir's Secret Sharing splits the key into Shares. There are 2 to the power of 256 possible keys and no password to guess, too few Shares reveal nothing, changes are detected, and nothing leaves your computer.">
 </picture>
 
-- **A 256-bit random key** encrypts every bundle and is never used again. It does not
-  come from a password, so there is nothing weak to guess.
-- **Only the key is split.** With fewer Shares than needed, every possible key is
-  equally likely.
-- **No RSA or elliptic curves,** which a large quantum computer could break. No
-  practical quantum attack on AES-256 is known.
+- **Standard algorithms.** AES-256-GCM and SHA-384 come from the Go standard library.
+  Shamir's Secret Sharing is an unmodified copy from HashiCorp Vault. None of them is my
+  own.
+- **Ready for quantum computers, as far as is known.** VaultShare does not use RSA or
+  elliptic curves, which a large quantum computer could break. No practical quantum attack
+  on AES-256 is known.
+- **Tested.** The file format matches a second, separate implementation, and the tests
+  cover altered and damaged files. The code and the tests are open, so you can check
+  everything yourself.
 
-VaultShare uses no cryptographic algorithms of its own. AES-256-GCM encryption and
-SHA-384 hashing come from the Go standard library, and Shamir's Secret Sharing comes
-unmodified from HashiCorp Vault. There are no accounts, network access or telemetry.
+**Know the limits:**
 
-I checked the program myself: the format matches a second, separate implementation,
-altered and damaged files are tested, and the binary contains no network code. The
-code and the tests are open, so you can check everything yourself.
+- Whoever has the Payload and enough Shares has the secret.
+- If the Payload or too many Shares are lost, nobody can recover it. Keep several copies of
+  the Payload and check your files once a year.
+- Malware on your computer can read a secret while you type or recover it.
 
-This is a personal project. I made it for my own secrets and share it for free, as
-is. There has been no independent audit, and none is planned.
+[SECURITY.md](SECURITY.md) has the full list and explains how to report a vulnerability.
 
-As with any backup, do not rely on a single copy. Keep several copies of the Payload
-and run `vaultshare drill` from time to time. [SECURITY.md](SECURITY.md) lists what
-VaultShare does and does not protect against.
+This is a personal project. I made it for my own secrets and share it for free, as is. I
+checked it myself; there has been no independent audit, and none is planned.
 
 ## 🔧 Development
 
-Go 1.27 or later is required.
+You need Go 1.27 or later.
 
 ```bash
 make build     # build bin/vaultshare
-make -j check  # run tests, the linter and the vulnerability scan
+make -j check  # run the tests, the linter and the vulnerability scan
 ```
 
 ## 📄 License
 
-[Apache License 2.0](LICENSE). Licenses of the included components are in
+[Apache License 2.0](LICENSE). The licenses of the included components are in
 [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).
