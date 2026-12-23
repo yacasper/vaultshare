@@ -18,3 +18,7 @@
 *.vss
 /vaultshare-output/
 !/tests/testdata/**
+
+# Local knowledge graph
+graphify-out/
+.graphifyignore
