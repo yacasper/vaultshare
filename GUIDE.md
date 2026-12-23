@@ -1,30 +1,35 @@
 # VaultShare Guide
 
-This guide needs no technical background.
+This guide needs no technical background. **Did someone leave you files?** Go straight to
+[Recover a secret](#recover-a-secret).
 
-- [Recover a secret](#recover-a-secret): start here if someone left you files.
+- [How it works](#how-it-works)
+- [Recover a secret](#recover-a-secret)
 - [Install VaultShare](#install-vaultshare)
 - [Back up a secret](#back-up-a-secret)
 - [Hand out the files](#hand-out-the-files)
 - [Keep the backup working](#keep-the-backup-working)
 - [Problems](#problems)
 
-## The idea
+## How it works
 
-VaultShare locks a secret, such as a password, in an encrypted file. It then splits
-the key to that file into several parts:
-
-- The **Payload** (`payload.vsb`) is the encrypted secret. There is one.
-- The **Shares** (`share-1.vss`, `share-2.vss`, ...) are the parts of the key. Each
-  goes to a different person or place.
+VaultShare locks your secret, such as a password, in an encrypted file and splits the key
+to that file into parts.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-dark.png">
   <img src="assets/how-it-works-light.png" alt="Back up: VaultShare turns your secret into a Payload and three Shares. Recover: the Payload and any two Shares give the secret back. The Payload with one Share stays locked.">
 </picture>
 
-To get the secret back, you need the Payload and enough Shares, for example any two
-of three. One Share alone is useless, so no single person can read the secret.
+| Word | Meaning |
+|---|---|
+| **Payload** | The encrypted secret: `payload.vsb`. All copies of it are the same |
+| **Share** | One part of the key: `share-1.vss`, `share-2.vss` and so on. Each is different |
+| **Holder** | A person who keeps a Share for you |
+| **Bundle** | The Payload and all Shares that belong to it |
+
+One rule follows from this: **whoever has the Payload and enough Shares has the secret.**
+With fewer Shares, nobody can open it.
 
 ## Recover a secret
 
@@ -33,130 +38,105 @@ of three. One Share alone is useless, so no single person can read the secret.
   <img src="assets/guide-recover-light.png" alt="Two holders bring their USB drives. Copy the files to one folder on a trusted computer, type 2 in VaultShare, and drag in one Payload and each Share. VaultShare gives the secret back. Then delete the copied files.">
 </picture>
 
-You need:
+You need one Payload and enough Shares. If you do not know how many are enough, start
+anyway: VaultShare tells you after you give it the Payload.
 
-- the Payload, a file that ends in `.vsb`;
-- enough Shares, files that end in `.vss`. If you do not know how many are needed,
-  VaultShare tells you once you give it the Payload.
-
-Use a computer that you trust. Everything works without the internet.
-
-1. Copy the Payload and the Shares to one folder.
+1. Meet at a computer that you all trust. Do not send the files by e-mail or chat, where
+   someone could collect them.
 2. [Install VaultShare](#install-vaultshare) and start it.
-3. Type `2` (Recover Secret) and press Enter.
-4. Drag the Payload file into the window and press Enter.
-5. Do the same with each Share.
-6. A text secret is shown after you type `yes`. Write it down, then press Enter to
-   hide it. If the secret is a file, press Enter to save it in the current folder
-   under its original name, or type another name.
-7. Delete the copies you made in step 1.
+3. Copy one Payload and the Shares to a folder on the computer.
+4. Type `2` (Recover Secret) and press Enter.
+5. Drag the Payload into the window and press Enter. Do the same with each Share.
+6. Get the secret:
+   - **A text** is shown after you type `yes`. Write it down, then press Enter to hide it.
+   - **A file** is saved in the current folder under its original name when you press
+     Enter. You can also type another name.
+7. Delete the files you copied in step 3.
 
 ## Install VaultShare
 
-### macOS and Linux with Homebrew
+VaultShare works without the internet. You need a connection only to download it.
 
-From version 0.1.0 on:
+**Windows.** Download the file that ends in `windows_amd64.exe` from the
+[releases page](https://github.com/yacasper/vaultshare/releases) and double-click it. If
+Windows says that it protected your PC, click **More info**, then **Run anyway**: the file
+has no paid signature.
+
+**macOS and Linux.** Install it with [Homebrew](https://brew.sh), from version 0.1.0 on,
+then type `vaultshare` in the terminal:
 
 ```bash
 brew install yacasper/tap/vaultshare
 ```
 
-Then type `vaultshare` in the terminal.
+<details>
+<summary>Other ways to install, and how to check a download</summary>
 
-### Windows
+- **Windows on an ARM processor:** take the file that ends in `windows_arm64.exe`.
+- **Without Homebrew:** download the archive for your system from the releases page and
+  unpack it. `darwin` means macOS, which may block a program downloaded with a browser.
+- **Check a download:** this command of the [GitHub CLI](https://cli.github.com) proves
+  that GitHub built the file from the published code:
 
-1. Open the [releases page](https://github.com/yacasper/vaultshare/releases) and
-   download the file that ends in `windows_amd64.exe`. For a computer with an ARM
-   processor, take `windows_arm64.exe`.
-2. Double-click it. Windows may say that it protected your PC, because the file has
-   no paid signature. Click **More info**, then **Run anyway**.
+  ```bash
+  gh attestation verify <file> --repo yacasper/vaultshare
+  ```
 
-### Without Homebrew
-
-Download the archive for your system from the
-[releases page](https://github.com/yacasper/vaultshare/releases) and unpack it.
-`darwin` means macOS. macOS may block a program that was downloaded with a browser;
-Homebrew avoids this.
-
-### Check the download
-
-This optional step proves that the file was built by GitHub from the published code.
-It needs the [GitHub CLI](https://cli.github.com):
-
-```bash
-gh attestation verify <file> --repo yacasper/vaultshare
-```
+</details>
 
 ## Back up a secret
 
-1. Start VaultShare, type `1` (Create Recovery Bundle) and press Enter.
-2. Choose what to back up: text, such as a password, or a file of up to 100 MiB. You
-   can drag the file into the window, or type its path and complete it with the Tab
-   key. Its name is stored too, in encrypted form.
-3. Choose how many Shares to create, and how many are needed for recovery. Two of
-   three suits most families. Make sure that you can lose one Share.
-4. Choose a folder for the files.
-5. If the secret is text, type it twice. It is not displayed while you type.
-6. [Hand out the files](#hand-out-the-files), then delete the Shares from your
-   computer.
+Start VaultShare, type `1` (Create Recovery Bundle) and answer the questions:
 
-At first, keep the secret somewhere else too, until you have recovered it once on
-another computer.
+| Question | Answer |
+|---|---|
+| What to back up | A text, such as a password, or a file of up to 100 MiB. Drag the file into the window, or type its path with the help of the Tab key |
+| Number of Shares, and how many are needed | Two of three suits most families: one Share may get lost |
+| Output directory | A new folder for the files |
+| Folders for USB drives | `yes` for option 1 below, `no` for option 2 |
+| The secret, if it is a text | Type it twice. It stays hidden |
+
+Then [hand out the files](#hand-out-the-files). Keep the secret somewhere else too until
+you have recovered it once on another computer.
 
 ## Hand out the files
 
-Never keep the Payload together with enough Shares to open it. The Payload with fewer
-Shares than needed does not reveal the secret.
+Decide who should be able to open the secret without you.
 
-There are two good ways to store the Payload.
+### Option 1: the holders can open it without you
 
-### Option 1: every holder gets a copy of the Payload
+This is the simplest way and suits most families.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/guide-hand-out-together-dark.png">
   <img src="assets/guide-hand-out-together-light.png" alt="VaultShare prepares the folders usb-1, usb-2 and usb-3. Each holds the Payload, one Share and README.txt, and goes to a different holder. You keep one more copy of the Payload. Any two holders can recover the secret, even without you. One holder alone cannot open anything.">
 </picture>
 
-This is the simplest way and suits most families. VaultShare prepares it for you: answer
-`yes` when it asks about folders for USB drives. It creates `usb-1`, `usb-2` and so on,
-one for each holder, with:
+1. Copy the content of each `usb-` folder to its own USB drive.
+2. Add VaultShare for Windows and macOS to every drive, so that nobody has to look for it
+   in ten years.
+3. Give each drive to a different person.
+4. Keep the `payload.vsb` that lies next to the folders yourself, as a spare copy.
 
-- `payload.vsb`, the same for everyone;
-- one Share, different for everyone;
-- `README.txt`, a short guide to recovery.
+### Option 2: the holders also need a Payload from a safe place
 
-Copy the content of each folder to its own USB drive, and add VaultShare for Windows and
-macOS, so that nobody has to look for it in ten years. A printed copy of this guide is
-useful too. Then delete the folders from your computer.
-
-Make sure that the holders know each other. **Do not put a list of the holders on the
-drives:** whoever finds one would know where to look for the others.
-
-Keep the `payload.vsb` outside of these folders yourself.
-
-When the secret is needed, enough holders meet and already have everything. The
-drawback: they can also do this without you.
-
-### Option 2: the Payload is kept separately
+Choose this if the holders should not be able to act before the time comes.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/guide-hand-out-apart-dark.png">
   <img src="assets/guide-hand-out-apart-light.png" alt="Each of the three holders gets one Share. One copy of the Payload is in a bank safe deposit box, another with a notary or your will. Two holders and a Payload recover the secret. All holders without a Payload cannot recover anything.">
 </picture>
 
-Answer `no` to the question about USB drives, and give the holders only their Shares, the
-program and this guide. Put the Payload where they can get it only when the time comes,
-for example in a bank safe deposit box, with a notary or with your will. Tell them where
-it is.
+1. Give each holder one Share, together with VaultShare for Windows and macOS.
+2. Put the Payload in **at least two** safe places. If every copy is lost, the Shares are
+   useless.
+3. Tell the holders where the Payload is.
 
-Keep **at least two copies in different places**. A lost Share can be replaced by
-another one, but without the Payload no number of Shares helps.
+### In both cases
 
-### When the holders meet
-
-Meet at a computer that you all trust and follow
-[Recover a secret](#recover-a-secret). Do not send the Shares through one chat or
-mailbox: whoever gets into it could collect them all.
+- **Delete the Shares from your computer** once they are handed out.
+- Make sure that the holders know each other, but **do not put a list of them on the
+  drives**. A finder would know where to look for the other Shares.
 
 ## Keep the backup working
 
@@ -165,36 +145,30 @@ mailbox: whoever gets into it could collect them all.
   <img src="assets/guide-maintain-light.png" alt="A year has passed: check the bundle. A Share is lost or a holder leaves on good terms: refresh the bundle. You no longer trust a holder: change the secret itself and create a new bundle. The secret has changed: create a new bundle.">
 </picture>
 
-**Check the files once a year.** Choose `3` (Check Bundle) and give it the Payload and
-enough Shares. It tests that they recover the secret, without showing it.
+**The yearly check** needs the Payload and enough Shares to be complete. A holder can also
+check a single drive: VaultShare then tests that the Share belongs to the Payload.
 
-**If a Share is lost** or a holder is replaced on good terms, choose `4` (Refresh
-Bundle). It creates a new Payload and new Shares. Hand them out, then destroy all
-copies of the old Payload and all old Shares, because together they still work. If you
-cannot be sure that all of them are gone, change the secret itself.
+**A refresh** creates a new Payload and new Shares for the same secret. It cannot switch
+off the old files:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/guide-refresh-dark.png">
   <img src="assets/guide-refresh-light.png" alt="After a refresh, the new Payload with two new Shares recovers the secret. The new Payload with two old Shares is refused. The old Payload with two old Shares still recovers the secret, so destroy all old files.">
 </picture>
 
-**If you no longer trust a holder,** change the secret itself and create a new bundle. A
-refresh does not take away access: with the old Payload and enough old Shares, that
-person can still recover the secret.
-
-**If the secret changes,** create a new bundle and destroy the old one.
-
-**If strangers may have both the Payload and enough Shares,** change the secret itself.
+That is why you must destroy every old Payload and Share after a refresh. If you cannot be
+sure that they are gone, or you no longer trust a holder, only changing the secret itself
+helps.
 
 ## Problems
 
 | Message | What to do |
 |---|---|
 | `not enough shares` | Find another Share of the same bundle |
-| `share does not match the payload` | This Share is damaged or belongs to another bundle. Try a different one |
+| `share does not match the payload` | This Share is damaged or belongs to another bundle. Try a different one. If all are refused, try another Payload |
 | `authentication failed` | The Payload is damaged. Try another copy of it |
 | `unsupported format` | Install a newer version of VaultShare |
-| `exists` or `file already exists` | Choose another folder or file name |
+| `file already exists` | Choose another folder or file name |
 
-Nobody can recover the secret without the Payload and enough Shares, not even the
-author of VaultShare.
+Without the Payload and enough Shares, nobody can recover the secret, not even the author
+of VaultShare.
