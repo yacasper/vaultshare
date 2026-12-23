@@ -28,6 +28,12 @@
   .code svg { display:block; margin:0 auto 4px; }
   .code small { display:block; }
   .plus { text-align:center; font-size:28px; color:var(--muted); }
+  .table { display:grid; grid-template-columns:200px repeat(3,1fr) 230px; gap:14px 16px; align-items:center; }
+  .head { display:flex; align-items:center; gap:10px; padding-bottom:8px; }
+  .head small, .label small { display:block; }
+  .table > span { font:16px ui-monospace,Menlo,monospace; text-align:center; border:2px solid var(--line); border-radius:10px; padding:11px 6px; }
+  .table > span:not([class]) { background:var(--card); }
+  .table > .lock, .table > .key { border-color:currentColor; }
   .old { border-style:dashed; color:var(--muted); background:none; }
 </style>
 <svg style="display:none">
@@ -46,6 +52,16 @@
   <symbol id="warn" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19zM12 10v4.5M12 17.2v.1"/></symbol>
   <symbol id="qr" viewBox="0 0 24 24"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM6 6v.1M18 6v.1M6 18v.1M12 3v3M12 9v3h-3M3 12h2M15 12h3M21 12v3M12 15v2M15 15v3h3M12 21h3M18 21h3v-2"/></symbol>
 </svg>
+
+<section id="files">
+<div class="table">
+  <div></div><div class="head"><svg><use href="#usb"/></svg><div><b>usb-1</b><small>for holder 1</small></div></div><div class="head"><svg><use href="#usb"/></svg><div><b>usb-2</b><small>for holder 2</small></div></div><div class="head"><svg><use href="#usb"/></svg><div><b>usb-3</b><small>for holder 3</small></div></div><div class="head"><svg><use href="#person"/></svg><div><b>You</b><small>your own copy</small></div></div>
+  <div class="label"><b>Payload</b><small>the encrypted secret</small></div><span class="lock">payload.vsb</span><span class="lock">payload.vsb</span><span class="lock">payload.vsb</span><span class="lock">payload.vsb</span>
+  <div class="label"><b>Share</b><small>one part of the key</small></div><span class="key">share-1.vss</span><span class="key">share-2.vss</span><span class="key">share-3.vss</span><i></i>
+  <div class="label"><b>Card</b><small>QR codes to print</small></div><span>card.html</span><span>card.html</span><span>card.html</span><span>payload-card.html</span>
+  <div class="label"><b>Instructions</b><small>for the holder</small></div><span>README.txt</span><span>README.txt</span><span>README.txt</span><i></i>
+</div>
+</section>
 
 <section id="from-drives">
 <h2 class="caption"><span>Any 2 of the 3 holders are enough in this example</span></h2>

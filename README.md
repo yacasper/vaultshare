@@ -77,19 +77,15 @@ Start `vaultshare` and press the number of what you want to do:
   7. Exit
 ```
 
-A new bundle contains the **Payload**, which is the encrypted secret, and the **Shares**.
-VaultShare sorts them into one folder for the USB drive of every holder:
+A new backup is called a bundle. VaultShare prepares a folder for the USB drive of every
+holder, and a copy for you:
 
-```text
-vaultshare-output/
-  payload.vsb  payload-card.html                            your own copy
-  usb-1/  payload.vsb  share-1.vss  card.html  README.txt   for the first holder
-  usb-2/  payload.vsb  share-2.vss  card.html  README.txt   for the second holder
-  usb-3/  payload.vsb  share-3.vss  card.html  README.txt   for the third holder
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/guide-files-dark.png">
+  <img src="assets/guide-files-light.png" alt="What VaultShare creates. The folders usb-1, usb-2 and usb-3 are for the three holders. Each has payload.vsb, the encrypted secret; its own Share, such as share-1.vss; card.html with QR codes to print; and README.txt with instructions. You keep payload.vsb and payload-card.html as your own copy.">
+</picture>
 
-The **cards** are pages with QR codes to print, in case a drive fails. A password can be
-recovered from paper alone.
+Print the **cards** in case a drive fails: a password can be recovered from paper alone.
 
 **To recover the secret,** drag the drives into the window one after another, or scan the
 cards and paste the text.
