@@ -27,6 +27,14 @@ jobs:
           cache: false # Release builds must not use files cached by other runs.
       - run: go test ./...
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+      # A release and its last candidate can share a commit. Name the tag, and list
+      # the changes since the last stable release instead of the candidate.
+      - name: Choose the tags
+        run: |
+          echo "GORELEASER_CURRENT_TAG=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+          case $GITHUB_REF_NAME in *-*) exit 0 ;; esac
+          previous=$(git tag --merged HEAD --sort=-version:refname | grep -v -e - | grep -Fxv "$GITHUB_REF_NAME" | head -n 1)
+          echo "GORELEASER_PREVIOUS_TAG=$previous" >> "$GITHUB_ENV"
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           version: v2.20.7
